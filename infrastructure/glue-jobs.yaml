@@ -1,0 +1,135 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'AWS Glue jobs for TICKIT data processing'
+
+Resources:
+  # IAM Role for Glue jobs
+  GlueServiceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub 'ent-dw-ticket-sales-glue-role-${AWS::AccountId}'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: glue.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSGlueServiceRole
+        - arn:aws:iam::aws:policy/AmazonS3FullAccess
+        - arn:aws:iam::aws:policy/CloudWatchLogsFullAccess
+
+  # Python Shell Job - Users
+  UsersShellJob:
+    Type: AWS::Glue::Job
+    Properties:
+      Name: tickit-users-shell
+      Role: !GetAtt GlueServiceRole.Arn
+      Command:
+        Name: pythonshell
+        ScriptLocation: !Sub 
+          - 's3://${BucketName}/scripts/tickit_users_shell.py'
+          - BucketName: !ImportValue TickitDataBucket
+        PythonVersion: '3.9'
+      DefaultArguments:
+        '--additional-python-modules': 'pandas==1.5.3'
+        '--job-language': 'python'
+        '--DATA_BUCKET': !ImportValue TickitDataBucket
+      MaxCapacity: 1
+      Timeout: 2880
+      GlueVersion: '3.0'
+
+  # Python Shell Job - Events
+  EventsShellJob:
+    Type: AWS::Glue::Job
+    Properties:
+      Name: tickit-events-shell
+      Role: !GetAtt GlueServiceRole.Arn
+      Command:
+        Name: pythonshell
+        ScriptLocation: !Sub 
+          - 's3://${BucketName}/scripts/tickit_event_shell.py'
+          - BucketName: !ImportValue TickitDataBucket
+        PythonVersion: '3.9'
+      DefaultArguments:
+        '--additional-python-modules': 'pandas==1.5.3'
+        '--job-language': 'python'
+        '--DATA_BUCKET': !ImportValue TickitDataBucket
+      MaxCapacity: 0.0625
+      Timeout: 2880
+      GlueVersion: '3.0'
+
+  # Spark Job - Sales
+  SalesSparkJob:
+    Type: AWS::Glue::Job
+    Properties:
+      Name: tickit-sales-spark
+      Role: !GetAtt GlueServiceRole.Arn
+      Command:
+        Name: glueetl
+        ScriptLocation: !Sub 
+          - 's3://${BucketName}/scripts/tickit_sales_etl.py'
+          - BucketName: !ImportValue TickitDataBucket
+        PythonVersion: '3'
+      DefaultArguments:
+        '--job-language': 'python'
+        '--enable-metrics': 'true'
+        '--enable-continuous-cloudwatch-log': 'true'
+        '--enable-auto-scaling': 'true'
+        '--enable-spark-ui': 'true'
+        '--spark-event-logs-path': !Sub 
+          - 's3://${BucketName}/spark-logs/'
+          - BucketName: !ImportValue TickitDataBucket
+        '--DATA_BUCKET': !ImportValue TickitDataBucket
+      WorkerType: G.1X
+      NumberOfWorkers: 5
+      Timeout: 2880
+      GlueVersion: '4.0'
+
+  # Spark Job - Listings
+  ListingsSparkJob:
+    Type: AWS::Glue::Job
+    Properties:
+      Name: tickit-listings-spark
+      Role: !GetAtt GlueServiceRole.Arn
+      Command:
+        Name: glueetl
+        ScriptLocation: !Sub 
+          - 's3://${BucketName}/scripts/tickit_listing_etl.py'
+          - BucketName: !ImportValue TickitDataBucket
+        PythonVersion: '3'
+      DefaultArguments:
+        '--job-language': 'python'
+        '--enable-metrics': 'true'
+        '--enable-continuous-cloudwatch-log': 'true'
+        '--enable-auto-scaling': 'true'
+        '--enable-spark-ui': 'true'
+        '--spark-event-logs-path': !Sub 
+          - 's3://${BucketName}/spark-logs/'
+          - BucketName: !ImportValue TickitDataBucket
+        '--DATA_BUCKET': !ImportValue TickitDataBucket
+      WorkerType: G.1X
+      NumberOfWorkers: 5
+      Timeout: 2880
+      GlueVersion: '4.0'
+
+Outputs:
+  GlueServiceRoleArn:
+    Description: Glue Service Role ARN
+    Value: !GetAtt GlueServiceRole.Arn
+    
+  UsersShellJobName:
+    Description: Users Python Shell Job Name
+    Value: !Ref UsersShellJob
+    
+  EventsShellJobName:
+    Description: Events Python Shell Job Name
+    Value: !Ref EventsShellJob
+    
+  SalesSparkJobName:
+    Description: Sales Spark Job Name
+    Value: !Ref SalesSparkJob
+    
+  ListingsSparkJobName:
+    Description: Listings Spark Job Name
+    Value: !Ref ListingsSparkJob

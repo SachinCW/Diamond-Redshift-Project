@@ -1,0 +1,369 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Step Functions for TICKIT ETL orchestration'
+
+Parameters:
+  NotificationEmail:
+    Type: String
+    Description: Email address for ETL pipeline notifications
+    Default: admin@example.com
+
+Resources:
+  # SNS Topic for ETL Notifications
+  TickitETLTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: tickit-etl-notifications
+      DisplayName: TICKIT ETL Pipeline Notifications
+
+  # Email Subscription
+  EmailSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref TickitETLTopic
+      Protocol: email
+      Endpoint: !Ref NotificationEmail
+  # IAM Role for Step Functions
+  StepFunctionsRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: TickitStepFunctionsRole
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: states.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaRole
+      Policies:
+        - PolicyName: RedshiftDataAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - redshift-data:ExecuteStatement
+                  - redshift-data:DescribeStatement
+                  - redshift-data:GetStatementResult
+                  - redshift-serverless:GetCredentials
+                Resource: "*"
+        - PolicyName: GlueJobAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - glue:StartJobRun
+                  - glue:GetJobRun
+                  - glue:BatchStopJobRun
+                Resource: "*"
+        - PolicyName: SNSPublish
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - sns:Publish
+                Resource: !Ref TickitETLTopic
+
+  # Step Function State Machine for ETL Pipeline
+  TickitETLPipeline:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      StateMachineName: tickit-etl-pipeline
+      RoleArn: !GetAtt StepFunctionsRole.Arn
+      DefinitionString: !Sub |
+        {
+          "Comment": "TICKIT ETL Pipeline - Parallel Processing with Error Handling",
+          "StartAt": "ProcessAllData",
+          "States": {
+            "ProcessAllData": {
+              "Type": "Parallel",
+              "Branches": [
+                {
+                  "StartAt": "ProcessCategory",
+                  "States": {
+                    "ProcessCategory": {
+                      "Type": "Task",
+                      "Resource": "arn:aws:states:::lambda:invoke",
+                      "Parameters": {
+                        "FunctionName": "tickit-category-processor"
+                      },
+                      "End": true
+                    }
+                  }
+                },
+                {
+                  "StartAt": "ProcessVenue",
+                  "States": {
+                    "ProcessVenue": {
+                      "Type": "Task",
+                      "Resource": "arn:aws:states:::lambda:invoke",
+                      "Parameters": {
+                        "FunctionName": "tickit-venue-processor"
+                      },
+                      "End": true
+                    }
+                  }
+                },
+                {
+                  "StartAt": "ProcessUsers",
+                  "States": {
+                    "ProcessUsers": {
+                      "Type": "Task",
+                      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+                      "Parameters": {
+                        "JobName": "tickit-users-shell"
+                      },
+                      "End": true
+                    }
+                  }
+                },
+                {
+                  "StartAt": "ProcessEvents",
+                  "States": {
+                    "ProcessEvents": {
+                      "Type": "Task",
+                      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+                      "Parameters": {
+                        "JobName": "tickit-events-shell"
+                      },
+                      "End": true
+                    }
+                  }
+                },
+                {
+                  "StartAt": "ProcessSales",
+                  "States": {
+                    "ProcessSales": {
+                      "Type": "Task",
+                      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+                      "Parameters": {
+                        "JobName": "tickit-sales-spark"
+                      },
+                      "End": true
+                    }
+                  }
+                },
+                {
+                  "StartAt": "ProcessListings",
+                  "States": {
+                    "ProcessListings": {
+                      "Type": "Task",
+                      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+                      "Parameters": {
+                        "JobName": "tickit-listings-spark"
+                      },
+                      "End": true
+                    }
+                  }
+                }
+              ],
+              "Next": "LoadToRedshift",
+              "Catch": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "Next": "ProcessingFailed"
+                }
+              ]
+            },
+            "LoadToRedshift": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::aws-sdk:redshiftdata:executeStatement",
+              "Parameters": {
+                "WorkgroupName": "ent-dw-1",
+                "Database": "dev",
+                "Sql": "CALL sp_load_staging('ent-dw-ticket-sales-${AWS::AccountId}', 'arn:aws:iam::${AWS::AccountId}:role/RedshiftServerlessRole')",
+                "WithEvent": true
+              },
+              "Next": "CheckStagingStatus",
+              "Catch": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "Next": "StagingFailed"
+                }
+              ]
+            },
+            "CheckStagingStatus": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::aws-sdk:redshiftdata:describeStatement",
+              "Parameters": {
+                "Id.$": "$.Id"
+              },
+              "Next": "IsStagingComplete"
+            },
+            "IsStagingComplete": {
+              "Type": "Choice",
+              "Choices": [
+                {
+                  "Variable": "$.Status",
+                  "StringEquals": "FINISHED",
+                  "Next": "LoadDimensions"
+                },
+                {
+                  "Variable": "$.Status",
+                  "StringEquals": "FAILED",
+                  "Next": "StagingFailed"
+                }
+              ],
+              "Default": "WaitForStaging"
+            },
+            "WaitForStaging": {
+              "Type": "Wait",
+              "Seconds": 10,
+              "Next": "CheckStagingStatus"
+            },
+            "LoadDimensions": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::aws-sdk:redshiftdata:executeStatement",
+              "Parameters": {
+                "WorkgroupName": "ent-dw-1",
+                "Database": "dev",
+                "Sql": "CALL sp_load_dimensions()",
+                "WithEvent": true
+              },
+              "Next": "CheckDimensionsStatus",
+              "Catch": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "Next": "DimensionsFailed"
+                }
+              ]
+            },
+            "CheckDimensionsStatus": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::aws-sdk:redshiftdata:describeStatement",
+              "Parameters": {
+                "Id.$": "$.Id"
+              },
+              "Next": "IsDimensionsComplete"
+            },
+            "IsDimensionsComplete": {
+              "Type": "Choice",
+              "Choices": [
+                {
+                  "Variable": "$.Status",
+                  "StringEquals": "FINISHED",
+                  "Next": "LoadFacts"
+                },
+                {
+                  "Variable": "$.Status",
+                  "StringEquals": "FAILED",
+                  "Next": "DimensionsFailed"
+                }
+              ],
+              "Default": "WaitForDimensions"
+            },
+            "WaitForDimensions": {
+              "Type": "Wait",
+              "Seconds": 10,
+              "Next": "CheckDimensionsStatus"
+            },
+            "LoadFacts": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::aws-sdk:redshiftdata:executeStatement",
+              "Parameters": {
+                "WorkgroupName": "ent-dw-1",
+                "Database": "dev",
+                "Sql": "CALL sp_load_facts()",
+                "WithEvent": true
+              },
+              "Next": "CheckFactsStatus",
+              "Catch": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "Next": "FactsFailed"
+                }
+              ]
+            },
+            "CheckFactsStatus": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::aws-sdk:redshiftdata:describeStatement",
+              "Parameters": {
+                "Id.$": "$.Id"
+              },
+              "Next": "IsFactsComplete"
+            },
+            "IsFactsComplete": {
+              "Type": "Choice",
+              "Choices": [
+                {
+                  "Variable": "$.Status",
+                  "StringEquals": "FINISHED",
+                  "Next": "Success"
+                },
+                {
+                  "Variable": "$.Status",
+                  "StringEquals": "FAILED",
+                  "Next": "FactsFailed"
+                }
+              ],
+              "Default": "WaitForFacts"
+            },
+            "WaitForFacts": {
+              "Type": "Wait",
+              "Seconds": 10,
+              "Next": "CheckFactsStatus"
+            },
+            "Success": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::sns:publish",
+              "Parameters": {
+                "TopicArn": "${TickitETLTopic}",
+                "Message": "TICKIT ETL Pipeline completed successfully!"
+              },
+              "End": true
+            },
+            "ProcessingFailed": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::sns:publish",
+              "Parameters": {
+                "TopicArn": "${TickitETLTopic}",
+                "Message": "TICKIT ETL Pipeline failed during data processing phase"
+              },
+              "Next": "FailState"
+            },
+            "StagingFailed": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::sns:publish",
+              "Parameters": {
+                "TopicArn": "${TickitETLTopic}",
+                "Message": "TICKIT ETL Pipeline failed during staging load"
+              },
+              "Next": "FailState"
+            },
+            "DimensionsFailed": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::sns:publish",
+              "Parameters": {
+                "TopicArn": "${TickitETLTopic}",
+                "Message": "TICKIT ETL Pipeline failed during dimensions load"
+              },
+              "Next": "FailState"
+            },
+            "FactsFailed": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::sns:publish",
+              "Parameters": {
+                "TopicArn": "${TickitETLTopic}",
+                "Message": "TICKIT ETL Pipeline failed during facts load"
+              },
+              "Next": "FailState"
+            },
+            "FailState": {
+              "Type": "Fail",
+              "Error": "ETLPipelineFailed",
+              "Cause": "TICKIT ETL Pipeline failed. Check SNS notification for details."
+            }
+          }
+        }
+
+Outputs:
+  StepFunctionArn:
+    Description: Step Function State Machine ARN
+    Value: !Ref TickitETLPipeline
+    
+  StepFunctionRoleArn:
+    Description: Step Function Execution Role ARN
+    Value: !GetAtt StepFunctionsRole.Arn

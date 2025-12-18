@@ -1,0 +1,113 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'S3 buckets for Diamond TICKIT project'
+
+Resources:
+  # Main data bucket
+  TickitDataBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub 'ent-dw-ticket-sales-${AWS::AccountId}'
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      Tags:
+        - Key: Project
+          Value: Diamond-TICKIT
+        - Key: Environment
+          Value: Production
+
+  # Lambda function to copy data from source bucket
+  CopyDataFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub 'copy-tickit-data-${AWS::AccountId}'
+      Runtime: python3.9
+      Handler: index.lambda_handler
+      Role: !GetAtt CopyDataRole.Arn
+      Timeout: 900
+      Code:
+        ZipFile: |
+          import boto3
+          import cfnresponse
+          
+          def lambda_handler(event, context):
+              s3 = boto3.client('s3')
+              source_bucket = 'ent-dw-ticket-sales-source-data-030798167757'
+              dest_bucket = event['ResourceProperties']['BucketName']
+              
+              files = ['category.csv', 'venue.csv', 'event.csv', 'users.csv', 'listing.csv', 'sales.csv']
+              
+              try:
+                  if event['RequestType'] == 'Create':
+                      for file in files:
+                          copy_source = {'Bucket': source_bucket, 'Key': f'bronze/{file}'}
+                          s3.copy_object(
+                              CopySource=copy_source,
+                              Bucket=dest_bucket,
+                              Key=f'bronze/{file}'
+                          )
+                  
+                  cfnresponse.send(event, context, cfnresponse.SUCCESS, {})
+              except Exception as e:
+                  print(f'Error: {e}')
+                  cfnresponse.send(event, context, cfnresponse.FAILED, {})
+
+  # IAM Role for the Lambda function
+  CopyDataRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: S3Access
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:ListBucket
+                Resource: 
+                  - 'arn:aws:s3:::ent-dw-ticket-sales-source-data-030798167757'
+                  - 'arn:aws:s3:::ent-dw-ticket-sales-source-data-030798167757/*'
+              - Effect: Allow
+                Action:
+                  - s3:PutObject
+                Resource: !Sub '${TickitDataBucket.Arn}/*'
+
+  # Custom resource to trigger data copying
+  CopyData:
+    Type: AWS::CloudFormation::CustomResource
+    Properties:
+      ServiceToken: !GetAtt CopyDataFunction.Arn
+      BucketName: !Ref TickitDataBucket
+
+Outputs:
+  BucketName:
+    Description: S3 Bucket Name
+    Value: !Ref TickitDataBucket
+    Export:
+      Name: TickitDataBucket
+      
+  BucketArn:
+    Description: S3 Bucket ARN
+    Value: !GetAtt TickitDataBucket.Arn
+    
+  BucketDomainName:
+    Description: S3 Bucket Domain Name
+    Value: !GetAtt TickitDataBucket.DomainName

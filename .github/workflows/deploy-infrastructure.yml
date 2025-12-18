@@ -1,0 +1,99 @@
+name: Deploy TICKIT ETL Infrastructure
+
+on:
+  push:
+    branches:
+      - development
+  pull_request:
+    branches:
+      - development
+    types:
+      - closed
+  workflow_dispatch:
+    inputs:
+      notification_email:
+        description: 'Email for ETL notifications'
+        required: true
+        default: 'admin@example.com'
+      deploy_phase:
+        description: 'Deployment phase'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+        - all
+        - infrastructure
+        - database
+        - processing
+        - orchestration
+
+env:
+  AWS_REGION: us-east-1
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # Only run on merged PRs or manual dispatch
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.merged == true) || github.event_name == 'push'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: ${{ env.AWS_REGION }}
+        
+    - name: Verify AWS connection
+      run: |
+        aws sts get-caller-identity
+        
+    - name: Set permissions for scripts
+      run: |
+        cd infrastructure
+        chmod +x *.sh
+        
+    - name: Set deployment defaults for automatic triggers
+      run: |
+        echo "NOTIFICATION_EMAIL=${{ github.event.inputs.notification_email || 'admin@example.com' }}" >> $GITHUB_ENV
+        echo "DEPLOY_PHASE=${{ github.event.inputs.deploy_phase || 'all' }}" >> $GITHUB_ENV
+        
+    - name: Deploy All Infrastructure
+      if: ${{ env.DEPLOY_PHASE == 'all' }}
+      run: |
+        cd infrastructure
+        ./deploy-all.sh
+        
+    - name: Deploy Infrastructure Only
+      if: ${{ env.DEPLOY_PHASE == 'infrastructure' }}
+      run: |
+        cd infrastructure
+        ./01-deploy-infrastructure.sh
+        
+    - name: Deploy Database Only
+      if: ${{ env.DEPLOY_PHASE == 'database' }}
+      run: |
+        cd infrastructure
+        ./02-deploy-database.sh
+        
+    - name: Deploy Processing Only
+      if: ${{ env.DEPLOY_PHASE == 'processing' }}
+      run: |
+        cd infrastructure
+        ./03-deploy-processing.sh
+        
+    - name: Deploy Orchestration Only
+      if: ${{ env.DEPLOY_PHASE == 'orchestration' }}
+      run: |
+        cd infrastructure
+        ./04-deploy-orchestration.sh ${{ env.NOTIFICATION_EMAIL }}
+        
+    - name: Output deployment info
+      run: |
+        echo "✅ Deployment completed for phase: ${{ env.DEPLOY_PHASE }}"
+        echo "📧 Notification email: ${{ env.NOTIFICATION_EMAIL }}"
+        echo "🚀 Upload tickit.done to bronze/ folder to trigger pipeline"
+        echo "🔄 Triggered by: ${{ github.event_name }}"
