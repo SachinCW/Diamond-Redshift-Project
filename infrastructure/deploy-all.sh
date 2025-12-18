@@ -5,16 +5,16 @@ echo "🚀 Starting TICKIT ETL Pipeline Deployment"
 echo "=========================================="
 
 # Phase 1: Foundation Infrastructure
-./infrastructure/01-deploy-infrastructure.sh
+./01-deploy-infrastructure.sh
 
 # Phase 3: Database Setup (before processing components)
-./infrastructure/02-deploy-database.sh
+./02-deploy-database.sh
 
 # Phase 2: Processing Components
-./infrastructure/03-deploy-processing.sh
+./03-deploy-processing.sh
 
 # Phase 4: Orchestration
-./infrastructure/04-deploy-orchestration.sh
+./04-deploy-orchestration.sh
 
 echo ""
 echo "🎉 TICKIT ETL Pipeline Deployment Complete!"
