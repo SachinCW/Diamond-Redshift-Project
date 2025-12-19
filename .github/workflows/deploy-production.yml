@@ -1,0 +1,59 @@
+name: Deploy TICKIT ETL Production
+
+on:
+  push:
+    branches:
+      - master
+      - main
+  pull_request:
+    branches:
+      - master
+      - main
+    types:
+      - closed
+  workflow_dispatch:
+    inputs:
+      notification_email:
+        description: 'Email for ETL notifications'
+        required: true
+        default: 'admin@example.com'
+
+env:
+  AWS_REGION: us-east-1
+  ENVIRONMENT: production
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.merged == true) || github.event_name == 'push'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: ${{ env.AWS_REGION }}
+        
+    - name: Verify AWS connection
+      run: aws sts get-caller-identity
+        
+    - name: Set permissions for scripts
+      run: |
+        cd infrastructure
+        chmod +x *.sh
+        
+    - name: Deploy Production Infrastructure
+      run: |
+        cd infrastructure
+        export ENVIRONMENT=production
+        ./deploy-all.sh
+        
+    - name: Output deployment info
+      run: |
+        echo "✅ Production deployment completed"
+        echo "🌍 Environment: production"
+        echo "📧 Notification email: ${{ github.event.inputs.notification_email || 'admin@example.com' }}"
