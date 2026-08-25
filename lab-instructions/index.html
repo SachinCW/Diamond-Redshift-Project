@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Instructions — TICKIT Data Warehouse Project | DEH Diamond</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #ffffff; color: #1f1840; min-height: 100vh; padding: 2rem; line-height: 1.7; }
+.container { max-width: 700px; margin: 0 auto; }
+.brand-header { text-align: center; margin-bottom: 2rem; padding: 1.5rem 2rem; background: #1f1840; border-radius: 12px; color: #ffffff; }
+.brand-header h1 { font-size: 2rem; color: #93C572; margin-bottom: 0.3rem; }
+.brand-header .subtitle { font-size: 1.1rem; color: #e0e0e0; }
+.brand-header .brand-name { font-size: 0.85rem; color: #93C572; margin-top: 0.8rem; font-weight: 600; letter-spacing: 0.5px; }
+.card { background: #f9f9fc; border: 1px solid #e0dce8; border-radius: 12px; padding: 1.5rem 2rem; margin-bottom: 1.2rem; text-decoration: none; display: block; transition: transform 0.15s, box-shadow 0.15s; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(31,24,64,0.1); }
+.card h2 { font-size: 1.2rem; color: #1f1840; margin-bottom: 0.4rem; }
+.card p { color: #555; font-size: 0.92rem; margin: 0; }
+.card .tag { display: inline-block; background: #93C572; color: #1f1840; font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; margin-top: 0.6rem; }
+.card .tag-ref { background: #e3f2fd; color: #0d47a1; }
+.divider { border: none; border-top: 2px solid #93C572; margin: 2rem 0; }
+.footer { text-align: center; margin-top: 2rem; padding: 1.5rem; border-top: 2px solid #1f1840; color: #1f1840; font-size: 0.85rem; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="brand-header">
+  <h1>TICKIT Data Warehouse Project</h1>
+  <p class="subtitle">Lab Instructions — Glue + Redshift + Step Functions</p>
+  <p class="brand-name">Sachin Chandrashekhar — Data Engineering Hub</p>
+</div>
+
+<a class="card" href="lab_instructions_business_use_case.html">
+  <h2>Business Use Case &amp; Project Plan</h2>
+  <p>The business problem, dataset, team roles, data delivery model, architecture, star schema design, and execution plan. Read this first.</p>
+  <span class="tag">START HERE</span>
+</a>
+
+<a class="card" href="lab_instructions_session1_develop_and_test.html">
+  <h2>Session 1: Develop &amp; Test</h2>
+  <p>Deploy infrastructure, apply dist/sort keys, write ETL scripts (Lambda + Glue), create jobs via console, write stored procedures, and manually test each piece.</p>
+  <span class="tag">HANDS-ON LAB</span>
+</a>
+
+<a class="card" href="lab_instructions_session2_orchestrate_and_validate.html">
+  <h2>Session 2: Orchestrate &amp; Validate</h2>
+  <p>Build Step Functions, create S3 event trigger, run full automated pipeline, test SCD Type 2 with incremental data, run analytics, and teardown.</p>
+  <span class="tag">HANDS-ON LAB</span>
+</a>
+
+<hr class="divider">
+
+<a class="card" href="tickit_data_models_explained.html">
+  <h2>Reference: Data Models Explained</h2>
+  <p>Conceptual → Logical (OLTP) → Logical (Star Schema) → Physical (Redshift). The full modeling journey with TICKIT examples.</p>
+  <span class="tag tag-ref">REFERENCE</span>
+</a>
+
+<div class="footer">
+  <p>&copy; Sachin Chandrashekhar — Data Engineering Hub. All Rights Reserved.</p>
+</div>
+
+</div>
+</body>
+</html>

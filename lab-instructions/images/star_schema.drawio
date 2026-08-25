@@ -1,0 +1,97 @@
+<mxfile host="app.diagrams.net" modified="2026-08-12T00:00:00.000Z" agent="drawio-cli" version="31.1.8">
+  <diagram name="Star Schema" id="star-schema">
+    <mxGraphModel dx="1400" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="TICKIT Star Schema — Physical Model (Redshift)" style="text;html=1;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;fontColor=#1f1840;" vertex="1" parent="1">
+          <mxGeometry x="350" y="10" width="500" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- DIM_DATE (top center) -->
+        <mxCell id="dim_date" value="&lt;b&gt;dim.date&lt;/b&gt;&lt;hr&gt;dateid PK&lt;br&gt;caldate&lt;br&gt;day_name | month_name&lt;br&gt;quarter | year&lt;br&gt;is_weekend | is_holiday&lt;hr&gt;&lt;i&gt;DISTSTYLE ALL&lt;/i&gt;&lt;br&gt;&lt;i&gt;(~15K rows, replicated)&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;fontColor=#333333;fontSize=10;verticalAlign=top;align=center;" vertex="1" parent="1">
+          <mxGeometry x="510" y="50" width="180" height="145" as="geometry" />
+        </mxCell>
+
+        <!-- DIM_USERS (left) -->
+        <mxCell id="dim_users" value="&lt;b&gt;dim.users&lt;/b&gt;&lt;br&gt;&lt;i&gt;SCD Type 2&lt;/i&gt;&lt;hr&gt;user_key PK (surrogate)&lt;br&gt;userid NK (natural)&lt;br&gt;username | firstname | lastname&lt;br&gt;city | state | email | phone&lt;br&gt;likesports ... likemusicals&lt;br&gt;effective_date | expiry_date&lt;br&gt;is_current&lt;hr&gt;&lt;b&gt;DISTKEY(userid)&lt;/b&gt;&lt;br&gt;&lt;b&gt;SORTKEY(userid, effective_date)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#333333;fontSize=10;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="50" y="280" width="260" height="210" as="geometry" />
+        </mxCell>
+
+        <!-- DIM_EVENT (right) -->
+        <mxCell id="dim_event" value="&lt;b&gt;dim.event&lt;/b&gt;&lt;br&gt;&lt;i&gt;SCD Type 2 + Denormalized&lt;/i&gt;&lt;hr&gt;event_key PK (surrogate)&lt;br&gt;eventid NK (natural)&lt;br&gt;eventname | starttime&lt;br&gt;── VENUE (flattened) ──&lt;br&gt;venuename | venuecity&lt;br&gt;venuestate | venueseats&lt;br&gt;── CATEGORY (flattened) ──&lt;br&gt;catgroup | catname | catdesc&lt;br&gt;effective_date | expiry_date&lt;br&gt;is_current&lt;hr&gt;&lt;b&gt;DISTKEY(eventid)&lt;/b&gt;&lt;br&gt;&lt;b&gt;SORTKEY(eventid, effective_date)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#333333;fontSize=10;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="890" y="250" width="260" height="270" as="geometry" />
+        </mxCell>
+
+        <!-- FACT_SALES (center) -->
+        <mxCell id="fact_sales" value="&lt;b&gt;fact.sales&lt;/b&gt;&lt;br&gt;&lt;i&gt;Grain: one sale transaction&lt;/i&gt;&lt;hr&gt;salesid PK&lt;br&gt;listid (degenerate dim)&lt;br&gt;&lt;b&gt;seller_key FK → dim.users&lt;/b&gt;&lt;br&gt;&lt;b&gt;buyer_key FK → dim.users&lt;/b&gt;&lt;br&gt;&lt;b&gt;event_key FK → dim.event&lt;/b&gt;&lt;br&gt;&lt;b&gt;dateid FK → dim.date&lt;/b&gt;&lt;br&gt;─── Measures ───&lt;br&gt;qtysold | pricepaid | commission&lt;br&gt;saletime (degenerate dim)&lt;hr&gt;&lt;b&gt;DISTKEY(event_key)&lt;/b&gt;&lt;br&gt;&lt;b&gt;SORTKEY(saletime)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontColor=#333333;fontSize=10;verticalAlign=top;align=center;" vertex="1" parent="1">
+          <mxGeometry x="430" y="280" width="240" height="250" as="geometry" />
+        </mxCell>
+
+        <!-- FACT_LISTING (center bottom) -->
+        <mxCell id="fact_listing" value="&lt;b&gt;fact.listing&lt;/b&gt;&lt;br&gt;&lt;i&gt;Grain: one ticket listing&lt;/i&gt;&lt;hr&gt;listid PK&lt;br&gt;&lt;b&gt;seller_key FK → dim.users&lt;/b&gt;&lt;br&gt;&lt;b&gt;event_key FK → dim.event&lt;/b&gt;&lt;br&gt;&lt;b&gt;dateid FK → dim.date&lt;/b&gt;&lt;br&gt;─── Measures ───&lt;br&gt;numtickets | priceperticket | totalprice&lt;br&gt;listtime (degenerate dim)&lt;hr&gt;&lt;b&gt;DISTKEY(event_key)&lt;/b&gt;&lt;br&gt;&lt;b&gt;SORTKEY(listtime)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontColor=#333333;fontSize=10;verticalAlign=top;align=center;" vertex="1" parent="1">
+          <mxGeometry x="430" y="600" width="240" height="210" as="geometry" />
+        </mxCell>
+
+        <!-- EDGES: dim_users to fact_sales -->
+        <mxCell id="e1" value="seller_key" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#82b366;fontSize=9;fontStyle=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="dim_users" target="fact_sales">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1b" value="buyer_key" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#82b366;fontSize=9;fontStyle=2;labelBackgroundColor=#ffffff;exitX=1;exitY=0.7;exitDx=0;exitDy=0;entryX=0;entryY=0.6;entryDx=0;entryDy=0;" edge="1" parent="1" source="dim_users" target="fact_sales">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- dim_users to fact_listing -->
+        <mxCell id="e2" value="seller_key" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#82b366;fontSize=9;fontStyle=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="dim_users" target="fact_listing">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- dim_event to fact_sales -->
+        <mxCell id="e3" value="event_key" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#d6b656;fontSize=9;fontStyle=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="dim_event" target="fact_sales">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- dim_event to fact_listing -->
+        <mxCell id="e4" value="event_key" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#d6b656;fontSize=9;fontStyle=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="dim_event" target="fact_listing">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- dim_date to fact_sales -->
+        <mxCell id="e5" value="dateid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#1976d2;fontSize=9;fontStyle=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="dim_date" target="fact_sales">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- dim_date to fact_listing -->
+        <mxCell id="e6" value="dateid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#1976d2;fontSize=9;fontStyle=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="dim_date" target="fact_listing">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Legend -->
+        <mxCell id="legend_title" value="&lt;b&gt;Legend&lt;/b&gt;" style="text;html=1;align=left;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="50" y="600" width="80" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg1" value="Green = Dimension (users)" style="text;html=1;align=left;fontSize=9;fontColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="50" y="620" width="200" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="leg2" value="Yellow = Dimension (event, denormalized)" style="text;html=1;align=left;fontSize=9;fontColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="50" y="638" width="250" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="leg3" value="Blue = Dimension (date, replicated)" style="text;html=1;align=left;fontSize=9;fontColor=#1976d2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="656" width="200" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="leg4" value="Red = Fact tables" style="text;html=1;align=left;fontSize=9;fontColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="50" y="674" width="200" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="leg5" value="Role-playing: dim.users serves as BOTH seller and buyer" style="text;html=1;align=left;fontSize=9;fontColor=#666666;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="700" width="320" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="leg6" value="No dim_venue / dim_category — flattened into dim.event" style="text;html=1;align=left;fontSize=9;fontColor=#666666;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="718" width="320" height="18" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

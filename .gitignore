@@ -1,0 +1,11 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Sample data
+sample-data/
+data/
+*.csv
+*.json
+*.parquet

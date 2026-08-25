@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Use Case & Project Plan | DEH Diamond — Data Warehousing Mastery</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #ffffff; color: #1f1840; min-height: 100vh; padding: 2rem; line-height: 1.7; }
+.container { max-width: 900px; margin: 0 auto; }
+.brand-header { text-align: center; margin-bottom: 1.5rem; padding: 1.5rem 2rem; background: #1f1840; border-radius: 12px; color: #ffffff; }
+.brand-header h1 { font-size: 2rem; color: #93C572; margin-bottom: 0.3rem; }
+.brand-header .subtitle { font-size: 1.1rem; color: #e0e0e0; }
+.brand-header .brand-name { font-size: 0.85rem; color: #93C572; margin-top: 0.8rem; font-weight: 600; letter-spacing: 0.5px; }
+.section { background: #f9f9fc; border: 1px solid #e0dce8; border-radius: 12px; padding: 1.8rem; margin-bottom: 1.5rem; page-break-inside: avoid; }
+.section h2 { font-size: 1.3rem; color: #1f1840; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #93C572; }
+.section h3 { font-size: 1.05rem; color: #1f1840; margin-top: 1.3rem; margin-bottom: 0.5rem; }
+.section p, .section li { color: #333; margin-bottom: 0.5rem; }
+.section ul, .section ol { padding-left: 1.5rem; margin-top: 0.5rem; }
+code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; color: #1f1840; }
+.warning-box { background: #fff8e1; border-left: 4px solid #f9a825; border-radius: 6px; padding: 0.8rem 1rem; margin: 0.8rem 0; color: #5d4e00; font-size: 0.9rem; }
+.info-box { background: #e3f2fd; border-left: 4px solid #1976d2; border-radius: 6px; padding: 0.8rem 1rem; margin: 0.8rem 0; color: #0d47a1; font-size: 0.9rem; }
+.success-box { background: #e8f5e9; border-left: 4px solid #43a047; border-radius: 6px; padding: 0.8rem 1rem; margin: 0.8rem 0; color: #1b5e20; font-size: 0.9rem; }
+.banner-purple { background: #f3e5f5; border: 2px solid #7b1fa2; border-left: 6px solid #7b1fa2; border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 1.5rem; color: #4a148c; font-size: 0.92rem; }
+.challenge-box { background: #fff8e1; border-left: 4px solid #f9a825; border-radius: 6px; padding: 1rem 1.2rem; margin: 1rem 0; color: #5d4e00; }
+.layer-box { background: #f9f9fc; border: 2px solid #93C572; border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; }
+.phase-box { background: #ffffff; border: 2px solid #93C572; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.2rem; }
+.phase-box h3 { color: #1f1840; margin-bottom: 0.8rem; }
+.takeaway-box { background: #1f1840; border-radius: 12px; padding: 1.5rem 2rem; margin: 1.5rem 0; color: #e0e0e0; }
+.takeaway-box strong { color: #93C572; }
+.metric-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin: 1rem 0; }
+.metric-card { background: #ffffff; border: 1px solid #e0dce8; border-top: 3px solid #93C572; padding: 1rem; border-radius: 0 0 8px 8px; text-align: center; }
+.metric-card .value { font-size: 1.3em; font-weight: 700; color: #1f1840; }
+.metric-card .label { font-size: 0.8em; color: #666; margin-top: 4px; }
+.resource-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+.resource-table th { background: #1f1840; color: #93C572; padding: 0.7rem 1rem; text-align: left; font-weight: 600; }
+.resource-table td { padding: 0.6rem 1rem; border-bottom: 1px solid #e0dce8; color: #333; }
+.resource-table tr:nth-child(even) { background: #f4f2f8; }
+.footer { text-align: center; margin-top: 2rem; padding: 1.5rem; border-top: 2px solid #1f1840; color: #1f1840; font-size: 0.85rem; font-weight: 600; }
+@media print { body { padding: 0.5rem; } .section, .takeaway-box, .phase-box { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="brand-header">
+  <h1>🎯 Business Use Case &amp; Project Plan</h1>
+  <p class="subtitle">TICKIT Enterprise Data Warehouse — What, Why, and How</p>
+  <p class="brand-name">Sachin Chandrashekhar — Data Engineering Hub</p>
+</div>
+
+<div class="banner-purple">
+  🏆 <strong>Context:</strong> You are a data engineer on a team. Your tech lead is walking you through a new project — the business problem, the data, the architecture decisions, and the execution plan. By the end of this session, you will know exactly what you're building in Sessions 1 and 2, and why every decision was made.
+</div>
+
+<!-- 1. BUSINESS PROBLEM -->
+<div class="section">
+  <h2>1. Business Problem</h2>
+
+  <p>We're working with the <strong>TICKIT</strong> dataset — a real-world ticket sales platform similar to Ticketmaster. It's a ticket resale marketplace where users list tickets for events and other users purchase them.</p>
+
+  <p>The data includes everything from small reference lookups to high-volume transactional data, making it ideal for demonstrating different processing strategies.</p>
+
+  <div class="challenge-box">
+    <h3>Analytics Requirements from Data Analysts</h3>
+    <ul>
+      <li><strong>"Which venues make the most money?"</strong> — Track revenue by venue to negotiate better deals</li>
+      <li><strong>"Who are our best customers?"</strong> — Identify high-spending users for VIP programs</li>
+      <li><strong>"What events sell best?"</strong> — Find popular events to optimize pricing</li>
+      <li><strong>"How much will we make next quarter?"</strong> — Forecast revenue for business planning</li>
+    </ul>
+  </div>
+
+  <div class="info-box">
+    ℹ️ <strong>Key Interview Point:</strong> "These requirements drove our data warehouse design — we needed fast queries on large datasets, which is why we chose Redshift with optimized ETL pipelines using different AWS Glue job types based on data volume and processing complexity."
+  </div>
+</div>
+
+<!-- 2. DATASET OVERVIEW -->
+<div class="section">
+  <h2>2. Dataset Overview</h2>
+
+  <p>The dataset contains 6 tables with varying data volumes — from small reference tables with hundreds of records to large transactional tables with 25+ million records.</p>
+
+  <table class="resource-table">
+    <thead><tr><th>Table</th><th>Records</th><th>File Size</th><th>Processing Choice</th></tr></thead>
+    <tbody>
+      <tr><td>Categories</td><td>11</td><td>487 B</td><td>Lambda (&lt;1K rows)</td></tr>
+      <tr><td>Venues</td><td>202</td><td>9.1 KB</td><td>Lambda (&lt;1K rows)</td></tr>
+      <tr><td>Users</td><td>2M</td><td>282 MB</td><td>Python Shell (1K-10M rows)</td></tr>
+      <tr><td>Events</td><td>3M</td><td>176 MB</td><td>Python Shell (1K-10M rows)</td></tr>
+      <tr><td>Listings</td><td>25M</td><td>1.7 GB</td><td>Spark (&gt;10M rows)</td></tr>
+      <tr><td>Sales</td><td>22.5M</td><td>1.8 GB</td><td>Spark (&gt;10M rows)</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Total: ~52.5 million records, ~4 GB</strong></p>
+
+  <div class="info-box">
+    ℹ️ <strong>These volumes represent spike scenarios</strong> — like Black Friday ticket sales, major concert releases (Taylor Swift, Super Bowl), or holiday season surges. On normal days you'd see 50-120 MB per table. The 1.7-1.8 GB files per table indicate spike processing requiring Spark's distributed power.
+  </div>
+
+  <h3>Real-World Daily Volumes (Ticketmaster scale)</h3>
+  <table class="resource-table">
+    <thead><tr><th>Scenario</th><th>Daily Volume</th></tr></thead>
+    <tbody>
+      <tr><td>Normal days</td><td>~840 MB (0.84 GB)</td></tr>
+      <tr><td>Peak days (major releases)</td><td>~4-5 GB</td></tr>
+      <tr><td>Extreme spikes (Super Bowl, Taylor Swift)</td><td>~15-20 GB</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 3. TEAM ROLES -->
+<div class="section">
+  <h2>3. Team Roles — Who Does What</h2>
+
+  <p>In a real company, these responsibilities are separated. Understanding the boundaries is important for interviews.</p>
+
+  <table class="resource-table">
+    <thead><tr><th>Role</th><th>Responsibility</th><th>What They Hand Off</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Data Modelers</strong></td><td>Design logical model (grain, dimensions, facts, SCD types, denormalization strategy)</td><td>Logical DDL (no physical optimizations)</td></tr>
+      <tr><td><strong>Data Engineers (us)</strong></td><td>Apply physical design for Redshift (distkeys, sortkeys, compression). Build ETL pipeline. Write stored procedures.</td><td>Finalized DDL + ETL code</td></tr>
+      <tr><td><strong>DBAs</strong></td><td>Deploy DDL to production Redshift. Manage access, namespaces, IAM roles.</td><td>Running database with schemas/tables</td></tr>
+      <tr><td><strong>Data Analysts</strong></td><td>Query the warehouse. Build reports and dashboards.</td><td>Business insights</td></tr>
+    </tbody>
+  </table>
+
+  <p>Imagine you already have <strong>Redshift Serverless</strong> in your company. This is a new project. Data modelers have worked with Data Analysts to create the conceptual, logical, and physical model. Now they hand it to us.</p>
+
+  <div class="info-box">
+    ℹ️ <strong>Not sure what conceptual, logical, and physical models are?</strong> Read the full explanation with TICKIT-specific examples here: <a href="tickit_data_models_explained.html"><strong>TICKIT Data Models Explained — Conceptual, Logical &amp; Physical</strong></a>
+  </div>
+
+  <div class="success-box">
+    ✅ <strong>Our role as Data Engineers:</strong> We receive the logical DDL from data modelers, apply our physical optimizations (distribution keys, sort keys) based on how the data will be queried, hand the finalized DDL to DBAs to deploy on Redshift, and then build the entire ETL pipeline that populates the warehouse nightly.
+  </div>
+
+  <div class="info-box">
+    ℹ️ <strong>In our lab:</strong> We play the data engineer role. We receive the logical DDL, apply our keys, then "hand it to the DBA" — which we simulate by running it ourselves against Redshift. In production, you'd submit a pull request or a ticket and the DBA team would deploy it.
+  </div>
+</div>
+
+<!-- 4. DATA DELIVERY MODEL -->
+<div class="section">
+  <h2>4. Data Delivery Model</h2>
+
+  <p>This is a <strong>nightly load</strong>. We receive data at 10 PM every night and get a <code>.done</code> file from the source team upon delivery of all datasets.</p>
+
+  <h3>What lands in Bronze every night</h3>
+  <p>The source system delivers <strong>tonight's increment only</strong> — not the full historical dump. For sales: only today's new transactions. For users: only users who were created or modified today. This is how production systems work at scale.</p>
+
+  <h3>How our pipeline processes it</h3>
+  <table class="resource-table">
+    <thead><tr><th>Layer</th><th>What Happens</th><th>Contains</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Bronze</strong></td><td>Source drops tonight's files</td><td>Tonight's new/changed records (CSV)</td></tr>
+      <tr><td><strong>Silver</strong></td><td>ETL cleans + overwrites</td><td>Tonight's batch in Parquet (not historical — just tonight)</td></tr>
+      <tr><td><strong>Staging</strong></td><td>Truncate + COPY from Silver</td><td>Tonight's clean batch in Redshift</td></tr>
+      <tr><td><strong>Dimensions</strong></td><td>SCD Type 2 compares staging vs current dim</td><td>All historical versions (grows over time)</td></tr>
+      <tr><td><strong>Facts</strong></td><td>Append new records (skip if already exists)</td><td>All historical transactions (grows over time)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-box">
+    ℹ️ <strong>Key insight:</strong> Silver is NOT an accumulation layer — it only holds tonight's delivery. The intelligence is in the stored procedures: SCD logic detects what changed and creates new dimension versions, fact loading appends only truly new records. This pattern scales indefinitely because tonight's increment stays roughly the same size regardless of how many years of history sit in the warehouse.
+  </div>
+</div>
+
+<!-- 5. ARCHITECTURE -->
+<div class="section">
+  <h2>5. Architecture — The Full Pipeline</h2>
+
+  <p>Now that you know the business problem, the data, the team roles, and the delivery model — here's how it all connects:</p>
+
+  <img src="images/architecture_full_pipeline.png" alt="TICKIT Full Pipeline Architecture" style="width:100%;max-width:850px;display:block;margin:1rem auto;border-radius:8px;" />
+</div>
+
+<!-- 6. DATA LAYERS -->
+<div class="section">
+  <h2>6. Data Layers — Bronze, Silver, Gold</h2>
+
+  <div class="layer-box">
+    <h3>Bronze Layer (Raw Data)</h3>
+    <ul>
+      <li><strong>Format:</strong> Original CSV files as received from source systems</li>
+      <li><strong>Location:</strong> <code>s3://ent-dw-ticket-sales-{account}/bronze/</code></li>
+      <li><strong>Purpose:</strong> Landing zone — data as-is, no transformations</li>
+    </ul>
+  </div>
+
+  <div class="layer-box">
+    <h3>Silver Layer (Processed Data)</h3>
+    <ul>
+      <li><strong>Format:</strong> Parquet (columnar, compressed, schema-enforced)</li>
+      <li><strong>Location:</strong> <code>s3://ent-dw-ticket-sales-{account}/silver/</code></li>
+      <li><strong>Benefits:</strong> 80% compression vs CSV, columnar reads, type enforcement</li>
+      <li><strong>Transformations:</strong> Null filtering, type casting, string cleaning, date parsing</li>
+    </ul>
+  </div>
+
+  <div class="layer-box">
+    <h3>Gold Layer (Analytics-Ready — Redshift)</h3>
+    <ul>
+      <li><strong>Format:</strong> Star schema with dimensions and facts</li>
+      <li><strong>Location:</strong> Redshift Serverless (workgroup: <code>ent-dw-1</code>)</li>
+      <li><strong>Schema:</strong> <code>stage.*</code> → <code>dim.*</code> → <code>fact.*</code></li>
+      <li><strong>Purpose:</strong> Optimized for analytical queries — joins, aggregations, BI tools</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 7. JOB SELECTION STRATEGY -->
+<div class="section">
+  <h2>7. Cost-Optimized Job Selection Strategy</h2>
+
+  <p>This is the core architecture decision. We don't use the same compute for everything — we match the right tool to the data volume.</p>
+
+  <table class="resource-table">
+    <thead><tr><th>Data Volume</th><th>Technology</th><th>Cost</th><th>When to Use</th></tr></thead>
+    <tbody>
+      <tr><td>&lt;1K rows</td><td><strong>Lambda</strong></td><td>$0.0000002/request</td><td>Static reference tables, sub-second execution</td></tr>
+      <tr><td>1K - 10M rows</td><td><strong>Glue Python Shell</strong></td><td>$0.44/hour (1 DPU)</td><td>Moderate data with simple transforms</td></tr>
+      <tr><td>&gt;10M rows</td><td><strong>Glue Spark</strong></td><td>$0.44/hour per DPU (2-10 DPUs)</td><td>High volume, distributed processing needed</td></tr>
+    </tbody>
+  </table>
+
+  <div class="takeaway-box">
+    <strong>Interview Answer:</strong><br><br>
+    "I implemented cost-optimized job selection based on data volume. Lambda for small reference tables — instant execution, essentially free. Python Shell for medium datasets — Pandas-based, 1 DPU, handles millions of rows. Spark for large transactional data — distributed processing for 25M+ records. This reduced processing costs by 60-90% compared to running everything on Spark."
+  </div>
+</div>
+
+<!-- 8. STAR SCHEMA DESIGN -->
+<div class="section">
+  <h2>8. Star Schema Design</h2>
+
+  <p>Our model is a <strong>star schema</strong>. Data modelers designed this based on the analytics requirements. As data engineers, we applied physical optimizations (dist/sort keys) for Redshift performance.</p>
+
+  <img src="images/star_schema.png" alt="TICKIT Star Schema - Physical Model" style="width:100%;max-width:900px;display:block;margin:1rem auto;border-radius:8px;" />
+
+  <h3>Key Design Decisions</h3>
+  <table class="resource-table">
+    <thead><tr><th>Decision</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td><strong>SCD Type 2</strong> on dim.users and dim.event</td><td>Track historical changes — when a user moves cities, old sales are still attributed to the old city</td></tr>
+      <tr><td><strong>Denormalized</strong> dim.event</td><td>Eliminates 2 extra joins for every analytical query (no dim_venue, no dim_category)</td></tr>
+      <tr><td><strong>Surrogate keys</strong> (user_key, event_key)</td><td>SCD Type 2 needs a unique key per version — natural keys repeat across versions</td></tr>
+      <tr><td><strong>Role-playing dimension</strong> (seller_key + buyer_key)</td><td>Same dim.users table serves two roles in fact.sales</td></tr>
+      <tr><td><strong>DISTKEY(eventid)</strong> on fact + dim.event</td><td>Co-locates data on same nodes — joins don't need network redistribution</td></tr>
+      <tr><td><strong>DISTSTYLE ALL</strong> on dim.date</td><td>Small table replicated everywhere — every node has it locally</td></tr>
+      <tr><td><strong>SORTKEY(userid, effective_date)</strong></td><td>Enables efficient SCD lookups and point-in-time queries</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 9. REAL WORLD ISSUES -->
+<div class="section">
+  <h2>9. Real-World Issues You'll Encounter</h2>
+
+  <p>These are actual production issues that happened during development. Know these for interviews — they show you've dealt with real problems.</p>
+
+  <table class="resource-table">
+    <thead><tr><th>Issue</th><th>Root Cause</th><th>Solution</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Lambda Timeout</strong></td><td>Lambda timed out after 15 min processing venue data as volume grew</td><td>Switched to Glue Python Shell when volume crossed threshold</td></tr>
+      <tr><td><strong>Redshift Connection Limits</strong></td><td>"Too many connections" error during peak load</td><td>Used Redshift Data API through Step Functions with retry logic and exponential backoff — eliminates persistent connections</td></tr>
+      <tr><td><strong>Glue Python Shell OOM (exit code 37)</strong></td><td>0.0625 DPU (limited memory) couldn't handle 2M users (282MB)</td><td>Increased DPU to 1 (4GB memory)</td></tr>
+      <tr><td><strong>Spike day failures</strong></td><td>Fixed 5 workers couldn't handle 10x volume spikes</td><td>Set 10 workers of G2.X + enabled dynamic scaling (cost-conscious on normal days)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 10. PERFORMANCE OPTIMIZATIONS -->
+<div class="section">
+  <h2>10. Performance Optimizations We'll Implement</h2>
+
+  <div class="metric-grid">
+    <div class="metric-card">
+      <div class="value">60-90%</div>
+      <div class="label">Cost savings via job selection</div>
+    </div>
+    <div class="metric-card">
+      <div class="value">80%</div>
+      <div class="label">Storage compression (Parquet)</div>
+    </div>
+    <div class="metric-card">
+      <div class="value">6 parallel</div>
+      <div class="label">Jobs run simultaneously</div>
+    </div>
+  </div>
+
+  <table class="resource-table">
+    <thead><tr><th>Optimization</th><th>What</th><th>Impact</th></tr></thead>
+    <tbody>
+      <tr><td>Job Selection</td><td>Lambda / Shell / Spark based on volume</td><td>60-90% cost reduction</td></tr>
+      <tr><td>Parallel Processing</td><td>6 jobs run simultaneously in Step Functions</td><td>~15 min → ~3 min pipeline time</td></tr>
+      <tr><td>Parquet Format</td><td>CSV → Parquet in Silver layer</td><td>80% storage compression</td></tr>
+      <tr><td>Distribution Keys</td><td>Co-locate fact + dimension data</td><td>Eliminate network shuffles for joins</td></tr>
+      <tr><td>Sort Keys</td><td>Compound keys for SCD + time queries</td><td>Zone maps skip irrelevant blocks</td></tr>
+      <tr><td>Denormalization</td><td>Venue + category flattened into dim.event</td><td>1 join instead of 3 per query</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 11. EXECUTION PLAN -->
+<div class="section">
+  <h2>11. Execution Plan — What We Build in Sessions 2 &amp; 3</h2>
+
+  <div class="phase-box">
+    <h3>Session 1: Develop &amp; Test (Hands-On Building)</h3>
+    <ol>
+      <li><strong>Receive logical DDL</strong> from data modelers (no dist/sort keys)</li>
+      <li><strong>Apply physical optimizations</strong> — choose distkeys, sortkeys, diststyles with reasoning</li>
+      <li><strong>Hand to DBA</strong> — run the DDL against Redshift (simulating DBA deployment)</li>
+      <li><strong>Write ETL scripts</strong> — Lambda (category, venue), Python Shell (users, events), Spark (sales, listings)</li>
+      <li><strong>Write stored procedures</strong> — staging load (COPY), SCD Type 2 dimension load, fact load with surrogate key lookups</li>
+      <li><strong>Manually test each piece</strong> — run jobs individually, call procedures, validate data at each layer</li>
+    </ol>
+  </div>
+
+  <div class="phase-box">
+    <h3>Session 2: Orchestrate &amp; Validate (Production Pipeline)</h3>
+    <ol>
+      <li><strong>Build Step Functions</strong> — wire all 6 ETL jobs + 3 stored procedures into one orchestrated flow</li>
+      <li><strong>Build S3 event trigger</strong> — .done file upload starts the pipeline automatically</li>
+      <li><strong>Run full automated pipeline</strong> — end-to-end execution, monitor in Step Functions console</li>
+      <li><strong>Test SCD Type 2</strong> — upload modified data, trigger second run, validate historical versions</li>
+      <li><strong>Run analytics</strong> — prove the business requirements are met with actual queries</li>
+      <li><strong>Teardown</strong> — delete all AWS resources</li>
+    </ol>
+  </div>
+</div>
+
+<!-- 12. INTERVIEW FRAMEWORK -->
+<div class="section">
+  <h2>12. Interview Answer Framework</h2>
+
+  <div class="takeaway-box">
+    <strong>The 30-Second Elevator Pitch:</strong><br><br>
+    "I built a production data warehouse on Redshift processing 52M+ records nightly. The ETL pipeline uses cost-optimized job selection — Lambda for small reference data, Python Shell for medium datasets, Spark for high-volume transactions. The star schema implements SCD Type 2 for historical tracking with denormalized dimensions to minimize joins. Parallel processing in Step Functions reduces pipeline time from 15 minutes to 3 minutes, and the overall cost is 60-90% less than a naive all-Spark approach."
+  </div>
+
+  <h3>Positioning by Experience Level</h3>
+
+  <table class="resource-table">
+    <thead><tr><th>3 Years</th><th>5+ Years</th></tr></thead>
+    <tbody>
+      <tr><td>Emphasize: execution, implementation, learning</td><td>Emphasize: design decisions, cost optimization, leadership</td></tr>
+      <tr><td>"I built ETL pipelines using different Glue job types and created a star schema warehouse"</td><td>"I architected a cost-optimized multi-tier processing system with intelligent job routing"</td></tr>
+      <tr><td>Focus on technical skills demonstrated</td><td>Focus on business impact and team mentoring</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 13. WHAT'S NEXT + HOMEWORK -->
+<div class="takeaway-box">
+  <strong>What's Next — Session 1: Develop &amp; Test</strong><br><br>
+  You now understand the business problem, the architecture, and the execution plan. In Session 1, you'll open your IDE and start building. You'll write real code, make real decisions about data types and transformations, and test each piece individually before wiring them together in Session 2.<br><br>
+  <strong>⚠️ Mandatory Homework — must be completed before Session 1:</strong><br><br>
+  Finish the course: <strong>Data Modeling and Dimensional Warehousing</strong> on the DEH LMS Portal.<br><br>
+  This covers all the theory behind what you'll implement hands-on in Sessions 1 and 2 — star schemas, SCD types, surrogate keys, fact/dimension design, and grain. You need this foundation before writing the code.
+</div>
+
+<div class="footer">
+  <p>&copy; Sachin Chandrashekhar — Data Engineering Hub. All Rights Reserved.</p>
+</div>
+
+</div>
+</body>
+</html>

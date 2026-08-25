@@ -1,0 +1,53 @@
+name: Teardown TICKIT ETL Infrastructure
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_teardown:
+        description: 'Type "DESTROY" to confirm teardown'
+        required: true
+
+env:
+  AWS_REGION: us-east-1
+
+jobs:
+  teardown:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Validate confirmation
+      run: |
+        if [ "${{ github.event.inputs.confirm_teardown }}" != "DESTROY" ]; then
+          echo "❌ Teardown cancelled - confirmation not provided"
+          exit 1
+        fi
+        echo "✅ Teardown confirmed"
+        
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: ${{ env.AWS_REGION }}
+        
+    - name: Verify AWS connection
+      run: |
+        aws sts get-caller-identity
+        
+    - name: Set permissions for scripts
+      run: |
+        cd infrastructure
+        chmod +x *.sh
+        
+    - name: Run teardown
+      run: |
+        cd infrastructure
+        ./teardown.sh
+        
+    - name: Confirm teardown completion
+      run: |
+        echo "🔥 All TICKIT ETL infrastructure has been destroyed"
+        echo "💰 AWS resources are no longer incurring charges"

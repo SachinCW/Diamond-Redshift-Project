@@ -1,0 +1,100 @@
+<mxfile host="app.diagrams.net" modified="2026-08-12T00:00:00.000Z" agent="drawio-cli" version="31.1.8">
+  <diagram name="Star vs Snowflake" id="star-vs-snowflake">
+    <mxGraphModel dx="1100" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="Star Schema vs Snowflake Schema — Why We Chose Star" style="text;html=1;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;fontColor=#1f1840;" vertex="1" parent="1">
+          <mxGeometry x="200" y="10" width="600" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- SNOWFLAKE SIDE TITLE -->
+        <mxCell id="snow_title" value="❌ SNOWFLAKE (what we didn't choose)" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;fontStyle=1;fontColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="50" y="55" width="400" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- Snowflake: fact -->
+        <mxCell id="sf_fact" value="&lt;b&gt;fact_sales&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="150" y="100" width="120" height="40" as="geometry" />
+        </mxCell>
+        <!-- Snowflake: dim_event -->
+        <mxCell id="sf_event" value="dim_event" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="60" y="180" width="100" height="35" as="geometry" />
+        </mxCell>
+        <!-- Snowflake: dim_venue -->
+        <mxCell id="sf_venue" value="dim_venue" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="20" y="260" width="90" height="30" as="geometry" />
+        </mxCell>
+        <!-- Snowflake: dim_category -->
+        <mxCell id="sf_cat" value="dim_category" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="120" y="260" width="100" height="30" as="geometry" />
+        </mxCell>
+        <!-- Snowflake: dim_users -->
+        <mxCell id="sf_users" value="dim_users" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="200" y="180" width="100" height="35" as="geometry" />
+        </mxCell>
+        <!-- Snowflake: dim_date -->
+        <mxCell id="sf_date" value="dim_date" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="320" y="180" width="90" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- Snowflake edges -->
+        <mxCell id="se1" style="strokeWidth=1.5;" edge="1" parent="1" source="sf_fact" target="sf_event"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="se2" style="strokeWidth=1.5;" edge="1" parent="1" source="sf_fact" target="sf_users"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="se3" style="strokeWidth=1.5;" edge="1" parent="1" source="sf_fact" target="sf_date"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="se4" style="strokeWidth=1.5;strokeColor=#9673a6;" edge="1" parent="1" source="sf_event" target="sf_venue"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="se5" style="strokeWidth=1.5;strokeColor=#9673a6;" edge="1" parent="1" source="sf_event" target="sf_cat"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Snowflake join count -->
+        <mxCell id="snow_joins" value="&lt;b&gt;4 JOINs&lt;/b&gt; for &quot;revenue by venue &amp; category&quot;&lt;br&gt;fact → event → venue&lt;br&gt;fact → event → category" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="60" y="320" width="300" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Divider -->
+        <mxCell id="divider" value="" style="line;strokeWidth=2;strokeColor=#cccccc;direction=south;" vertex="1" parent="1">
+          <mxGeometry x="530" y="55" width="10" height="330" as="geometry" />
+        </mxCell>
+
+        <!-- STAR SIDE TITLE -->
+        <mxCell id="star_title" value="✅ STAR (our choice)" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;fontStyle=1;fontColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="600" y="55" width="400" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- Star: fact -->
+        <mxCell id="st_fact" value="&lt;b&gt;fact_sales&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="720" y="100" width="120" height="40" as="geometry" />
+        </mxCell>
+        <!-- Star: dim_event (with venue+category inside) -->
+        <mxCell id="st_event" value="&lt;b&gt;dim_event&lt;/b&gt;&lt;br&gt;&lt;i&gt;(venue + category inside)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="600" y="180" width="170" height="45" as="geometry" />
+        </mxCell>
+        <!-- Star: dim_users -->
+        <mxCell id="st_users" value="dim_users" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="790" y="180" width="100" height="35" as="geometry" />
+        </mxCell>
+        <!-- Star: dim_date -->
+        <mxCell id="st_date" value="dim_date" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="910" y="180" width="90" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- Star edges -->
+        <mxCell id="ste1" style="strokeWidth=1.5;" edge="1" parent="1" source="st_fact" target="st_event"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ste2" style="strokeWidth=1.5;" edge="1" parent="1" source="st_fact" target="st_users"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ste3" style="strokeWidth=1.5;" edge="1" parent="1" source="st_fact" target="st_date"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Star join count -->
+        <mxCell id="star_joins" value="&lt;b&gt;1 JOIN&lt;/b&gt; for &quot;revenue by venue &amp; category&quot;&lt;br&gt;fact → dim_event (already has it all)" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="620" y="260" width="320" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Bottom comparison -->
+        <mxCell id="comparison" value="&lt;b&gt;Why star wins on Redshift:&lt;/b&gt; Every JOIN = data redistribution across nodes. Fewer joins = fewer shuffles = faster queries. Storage cost of duplicating 202 venues and 11 categories across events is negligible vs the performance gain on 22M+ sales." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#43a047;fontColor=#1b5e20;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="100" y="410" width="850" height="45" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

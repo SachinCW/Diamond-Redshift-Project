@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 2: Orchestrate & Validate | DEH Diamond — Data Warehousing Mastery</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #ffffff; color: #1f1840; min-height: 100vh; padding: 2rem; line-height: 1.7; }
+.container { max-width: 900px; margin: 0 auto; }
+.brand-header { text-align: center; margin-bottom: 1.5rem; padding: 1.5rem 2rem; background: #1f1840; border-radius: 12px; color: #ffffff; }
+.brand-header h1 { font-size: 2rem; color: #93C572; margin-bottom: 0.3rem; }
+.brand-header .subtitle { font-size: 1.1rem; color: #e0e0e0; }
+.brand-header .brand-name { font-size: 0.85rem; color: #93C572; margin-top: 0.8rem; font-weight: 600; letter-spacing: 0.5px; }
+.banner-purple { background: #f3e5f5; border: 2px solid #7b1fa2; border-left: 6px solid #7b1fa2; border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 1.5rem; color: #4a148c; font-size: 0.92rem; }
+.warning-box { background: #fff8e1; border-left: 4px solid #f9a825; border-radius: 6px; padding: 0.8rem 1rem; margin: 0.8rem 0; color: #5d4e00; font-size: 0.9rem; }
+.info-box { background: #e3f2fd; border-left: 4px solid #1976d2; border-radius: 6px; padding: 0.8rem 1rem; margin: 0.8rem 0; color: #0d47a1; font-size: 0.9rem; }
+.success-box { background: #e8f5e9; border-left: 4px solid #43a047; border-radius: 6px; padding: 0.8rem 1rem; margin: 0.8rem 0; color: #1b5e20; font-size: 0.9rem; }
+.section { background: #f9f9fc; border: 1px solid #e0dce8; border-radius: 12px; padding: 1.8rem; margin-bottom: 1.5rem; page-break-inside: avoid; }
+.section h2 { font-size: 1.3rem; color: #1f1840; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #93C572; }
+.section h3 { font-size: 1.05rem; color: #1f1840; margin-top: 1.3rem; margin-bottom: 0.5rem; }
+.section p, .section li { color: #333; margin-bottom: 0.5rem; }
+.section ul, .section ol { padding-left: 1.5rem; margin-top: 0.5rem; }
+code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; color: #1f1840; }
+.code-block { background: #1a1a2e; border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; font-family: 'Courier New', Courier, monospace; font-size: 0.82rem; color: #7fdbca; overflow-x: auto; white-space: pre; line-height: 1.6; }
+.arch-block { background: #1a1a2e; border-radius: 8px; padding: 1.5rem; margin: 1rem 0; font-family: 'Courier New', Courier, monospace; font-size: 0.78rem; color: #7fdbca; overflow-x: auto; white-space: pre; line-height: 1.5; }
+.resource-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+.resource-table th { background: #1f1840; color: #93C572; padding: 0.7rem 1rem; text-align: left; font-weight: 600; }
+.resource-table td { padding: 0.6rem 1rem; border-bottom: 1px solid #e0dce8; color: #333; }
+.resource-table tr:nth-child(even) { background: #f4f2f8; }
+.takeaway-box { background: #1f1840; border-radius: 12px; padding: 1.5rem 2rem; margin: 1.5rem 0; color: #e0e0e0; }
+.takeaway-box strong { color: #93C572; }
+.metric-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin: 1rem 0; }
+.metric-card { background: #ffffff; border: 1px solid #e0dce8; border-top: 3px solid #93C572; padding: 1rem; border-radius: 0 0 8px 8px; text-align: center; }
+.metric-card .value { font-size: 1.3em; font-weight: 700; color: #1f1840; }
+.metric-card .label { font-size: 0.8em; color: #666; margin-top: 4px; }
+.footer { text-align: center; margin-top: 2rem; padding: 1.5rem; border-top: 2px solid #1f1840; color: #1f1840; font-size: 0.85rem; font-weight: 600; }
+@media print { body { padding: 0.5rem; } .section, .takeaway-box { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="brand-header">
+  <h1>🚀 Session 2: Orchestrate &amp; Validate</h1>
+  <p class="subtitle">Step Functions + S3 Trigger + Full Pipeline Run + SCD Type 2 Proof + Teardown</p>
+  <p class="brand-name">Sachin Chandrashekhar — Data Engineering Hub</p>
+</div>
+
+<div class="warning-box">
+  ⚠️ <strong>Cost Warning — Infrastructure from Session 1 still running:</strong><br>
+  • <strong>Redshift Serverless</strong>: ~$2.88/hr during active queries only<br>
+  • <strong>Glue Jobs (second pipeline run)</strong>: ~$5-6 total<br>
+  • <strong>Step Functions + Lambda</strong>: Negligible<br><br>
+  <strong>Estimated Session 3 cost: ~$6-8</strong> (second pipeline run + query time)<br>
+  ⚡ <strong>TEARDOWN AT THE END OF THIS SESSION. Do not leave resources running.</strong>
+</div>
+
+<div class="banner-purple">
+  🏆 <strong>What you're doing:</strong> In Session 2 you built and tested each piece individually. Now you wire them all together into a single automated pipeline — just like production. You'll build the Step Function, set up the S3 event trigger, run the full pipeline, then prove SCD Type 2 works by feeding in changed data and querying historical versions. This is the "it works in production" moment.
+</div>
+
+<!-- PART 1: VERIFY SESSION 2 -->
+<div class="section">
+  <h2>Part 1 — Verify Session 2 Infrastructure is Running</h2>
+  <p><strong>Estimated time:</strong> ~2 minutes</p>
+
+  <table class="resource-table">
+    <thead><tr><th>Service</th><th>What to Check</th><th>Expected</th></tr></thead>
+    <tbody>
+      <tr><td>Redshift</td><td>Serverless → Workgroups → <code>ent-dw-1</code></td><td>Status: Available</td></tr>
+      <tr><td>S3</td><td><code>silver/</code> folder</td><td>Parquet files present (from Session 1 test runs)</td></tr>
+      <tr><td>Glue</td><td>ETL Jobs → 4 jobs</td><td>All show at least 1 successful run</td></tr>
+      <tr><td>Lambda</td><td>Functions → 2 functions</td><td>tickit-category-processor, tickit-venue-processor</td></tr>
+      <tr><td>CloudFormation</td><td>Stacks</td><td>tickit-s3-buckets, tickit-redshift, tickit-lambda, tickit-glue</td></tr>
+    </tbody>
+  </table>
+
+  <div class="warning-box">
+    ⚠️ <strong>If infrastructure was torn down:</strong> Re-run Session 1 Parts 1-6 to redeploy everything and test individual jobs before continuing.
+  </div>
+</div>
+
+<!-- PART 2: BUILD ORCHESTRATION VIA CONSOLE -->
+<div class="section">
+  <h2>Part 2 — Build the Orchestration Layer (AWS Console)</h2>
+  <p><strong>Estimated time:</strong> ~30 minutes</p>
+
+  <p>Now we wire everything together. You'll create the SNS topic, the Step Function state machine, the S3 event trigger Lambda, and the bucket notification — all manually through the AWS Console.</p>
+
+  <div class="success-box">
+    ✅ <strong>Same 3-tier approach:</strong>
+    <ol>
+      <li><strong>Build it yourself</strong> — use the requirements below</li>
+      <li><strong>Use Kiro</strong> — prompts provided for the Step Function JSON and trigger Lambda code</li>
+      <li><strong>Last resort (backup code)</strong> — Step Function JSON definition is in <code>infrastructure/step-functions.yaml</code> (look for the DefinitionString block). Trigger Lambda code is in <code>infrastructure/s3-event-trigger-simple.yaml</code> (look for the ZipFile block). <strong>Important:</strong> Replace <code>${AWS::AccountId}</code> with your actual AWS account number when using backup code.</li>
+    </ol>
+  </div>
+
+  <h3>Pipeline Flow</h3>
+  <img src="images/step_functions_flow.png" alt="Step Functions Pipeline Flow" style="width:100%;max-width:750px;display:block;margin:1rem auto;border-radius:8px;" />
+
+  <h3>2A: Create SNS Topic</h3>
+  <ol>
+    <li>Go to <strong>SNS Console → Topics → Create topic</strong></li>
+    <li>Type: <strong>Standard</strong></li>
+    <li>Name: <code>tickit-etl-notifications</code></li>
+    <li>Click <strong>Create topic</strong></li>
+    <li>Click <strong>Create subscription</strong>:
+      <table class="resource-table">
+        <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Protocol</td><td>Email</td></tr>
+          <tr><td>Endpoint</td><td>Your email address</td></tr>
+        </tbody>
+      </table>
+    </li>
+    <li><strong>Confirm the subscription</strong> from your email inbox</li>
+    <li>Note the <strong>Topic ARN</strong> — you'll need it for the Step Function</li>
+  </ol>
+
+  <h3>2B: Create Step Function State Machine</h3>
+  <div class="info-box">
+    ℹ️ <strong>IAM Role:</strong> The <code>TickitStepFunctionsRole</code> was already created during infrastructure setup in Session 1 Part 1. You'll select it when creating the state machine.
+  </div>
+  <ol>
+    <li>Go to <strong>Step Functions Console → State machines → Create state machine</strong></li>
+    <li>Choose <strong>Write your workflow in code</strong> (JSON editor)</li>
+    <li>Name: <code>tickit-etl-pipeline</code></li>
+    <li>Execution role: select <code>TickitStepFunctionsRole</code></li>
+    <li>Paste your state machine JSON definition</li>
+  </ol>
+
+  <h3>Step Function Requirements:</h3>
+  <table class="resource-table">
+    <thead><tr><th>Aspect</th><th>Specification</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Start</strong></td><td>Parallel state — all 6 ETL jobs run simultaneously</td></tr>
+      <tr><td><strong>Parallel branches</strong></td><td>Lambda:invoke (category, venue) + Glue:startJobRun.sync (users, events, sales, listings)</td></tr>
+      <tr><td><strong>After parallel succeeds</strong></td><td>Execute Redshift: <code>CALL sp_load_staging(bucket, role)</code></td></tr>
+      <tr><td><strong>After staging</strong></td><td>Poll with DescribeStatement until FINISHED, then execute <code>CALL sp_load_dimensions()</code></td></tr>
+      <tr><td><strong>After dimensions</strong></td><td>Poll until FINISHED, then execute <code>CALL sp_load_facts()</code></td></tr>
+      <tr><td><strong>After facts</strong></td><td>Poll until FINISHED → SNS publish "Pipeline completed!"</td></tr>
+      <tr><td><strong>Error handling</strong></td><td>Catch States.ALL on each Redshift step → SNS publish error message → Fail state</td></tr>
+      <tr><td><strong>Redshift API</strong></td><td>Use <code>aws-sdk:redshiftdata:executeStatement</code> with WorkgroupName: ent-dw-1, Database: dev</td></tr>
+      <tr><td><strong>Polling pattern</strong></td><td>Wait 10 seconds → DescribeStatement → check Status (FINISHED/FAILED) → loop or proceed</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-box">
+    ℹ️ <strong>Kiro Prompt for Step Function JSON:</strong> "Write an AWS Step Functions state machine JSON definition (ASL) for a pipeline called tickit-etl-pipeline. It should: 1) Start with a Parallel state running 6 branches simultaneously — 2 Lambda:invoke (tickit-category-processor, tickit-venue-processor) and 4 Glue:startJobRun.sync (tickit-users-shell, tickit-events-shell, tickit-sales-spark, tickit-listings-spark). 2) After parallel succeeds, call Redshift Data API executeStatement with WorkgroupName ent-dw-1, Database dev, SQL 'CALL sp_load_staging(bucket, role)'. 3) Poll with describeStatement in a Wait(10s)/Check/Loop pattern until status is FINISHED. 4) Then call sp_load_dimensions() with same poll pattern. 5) Then call sp_load_facts() with same poll pattern. 6) On success, publish to SNS. 7) On any failure, publish error to SNS then go to a Fail state. Include Catch blocks on each Redshift step."
+  </div>
+
+  <div class="warning-box">
+    ⚠️ <strong>If using backup code:</strong> The Step Function JSON in <code>infrastructure/step-functions.yaml</code> uses CloudFormation variables like <code>${AWS::AccountId}</code>. When pasting into the console, replace these with your actual values:<br>
+    • <code>${AWS::AccountId}</code> → your 12-digit account number (find it in top-right corner of console)<br>
+    • <code>${TickitETLTopic}</code> → your SNS Topic ARN from step 2A<br>
+    • Bucket name in the sp_load_staging SQL: <code>ent-dw-ticket-sales-{your-account-id}</code><br>
+    • Role ARN in the sp_load_staging SQL: <code>arn:aws:iam::{your-account-id}:role/RedshiftServerlessRole</code>
+  </div>
+
+  <h3>2C: Create S3 Event Trigger Lambda</h3>
+  <ol>
+    <li>Go to <strong>Lambda Console → Create function</strong></li>
+    <li>Function name: <code>tickit-s3-event-trigger</code></li>
+    <li>Runtime: <strong>Python 3.9</strong></li>
+    <li>Execution role: <strong>Use an existing role</strong> → select <code>TickitLambdaRole</code> (created in Session 1 Part 1)</li>
+    <li>Click <strong>Create function</strong></li>
+    <li>Paste your trigger Lambda code in the editor</li>
+    <li>Click <strong>Deploy</strong></li>
+    <li>Set timeout to <strong>1 minute</strong> (Configuration → General configuration)</li>
+  </ol>
+
+  <h3>Trigger Lambda Requirements:</h3>
+  <table class="resource-table">
+    <thead><tr><th>Aspect</th><th>Specification</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Trigger</strong></td><td>S3 event — invoked when a file is uploaded</td></tr>
+      <tr><td><strong>Logic</strong></td><td>Check if the uploaded key is <code>bronze/tickit.done</code> — if yes, start the Step Function</td></tr>
+      <tr><td><strong>Step Function ARN</strong></td><td>Construct from region + account ID + state machine name</td></tr>
+      <tr><td><strong>Execution name</strong></td><td>Use timestamp to make it unique: <code>tickit-etl-{timestamp}</code></td></tr>
+      <tr><td><strong>Input payload</strong></td><td>Pass bucket name, trigger file key, and timestamp</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-box">
+    ℹ️ <strong>Kiro Prompt:</strong> "Write an AWS Lambda function (Python 3.9) that acts as an S3 event trigger. When invoked with an S3 event, it checks if the uploaded object key is 'bronze/tickit.done'. If yes, it starts the Step Function state machine 'tickit-etl-pipeline' using boto3 stepfunctions client. Use the function ARN to derive the account ID for the state machine ARN. Generate a unique execution name using timestamp. Pass a JSON input with bucket name, trigger file key, and current timestamp."
+  </div>
+
+  <div class="warning-box">
+    ⚠️ <strong>Backup code:</strong> The trigger Lambda code is in <code>infrastructure/s3-event-trigger-simple.yaml</code> — look for the <code>ZipFile:</code> block under <code>S3EventTriggerLambda</code>. Copy the Python code from there. No account ID replacements needed — it derives the account from <code>context.invoked_function_arn</code> at runtime.
+  </div>
+
+  <h3>2D: Configure S3 Bucket Notification</h3>
+  <ol>
+    <li>Go to <strong>S3 Console → your bucket</strong> (<code>ent-dw-ticket-sales-{account-id}</code>)</li>
+    <li>Click <strong>Properties</strong> tab → scroll to <strong>Event notifications</strong></li>
+    <li>Click <strong>Create event notification</strong></li>
+    <li>Configure:
+      <table class="resource-table">
+        <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Event name</td><td><code>tickit-done-trigger</code></td></tr>
+          <tr><td>Prefix</td><td><code>bronze/</code></td></tr>
+          <tr><td>Suffix</td><td><code>tickit.done</code></td></tr>
+          <tr><td>Event types</td><td><strong>PUT</strong> (s3:ObjectCreated:Put)</td></tr>
+          <tr><td>Destination</td><td>Lambda function → <code>tickit-s3-event-trigger</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+    <li>Click <strong>Save changes</strong></li>
+  </ol>
+
+  <div class="warning-box">
+    ⚠️ <strong>Permission required:</strong> If you get a permissions error, you need to add a resource-based policy to the Lambda allowing S3 to invoke it. Go to Lambda → Configuration → Permissions → scroll down to "Resource-based policy statements" → Add permissions → Service: S3, Source ARN: your bucket ARN.
+  </div>
+
+  <div class="info-box">
+    ℹ️ <strong>Why event-driven?</strong> In production, the source team drops files and a <code>.done</code> signal at 10 PM nightly. We don't schedule a cron that might run before files are ready. The <code>.done</code> file is a contract: "all data has landed, you may begin processing." The moment S3 sees it, the pipeline starts automatically — no human intervention.
+  </div>
+</div>
+
+<!-- PART 3: VERIFY ORCHESTRATION -->
+<div class="section">
+  <h2>Part 3 — Verify Everything is Wired Correctly</h2>
+  <p><strong>Estimated time:</strong> ~5 minutes</p>
+
+  <table class="resource-table">
+    <thead><tr><th>Service</th><th>Resource</th><th>Where to Check</th></tr></thead>
+    <tbody>
+      <tr><td>SNS</td><td><code>tickit-etl-notifications</code></td><td>SNS Console → Topics → subscription confirmed</td></tr>
+      <tr><td>Step Functions</td><td><code>tickit-etl-pipeline</code></td><td>Step Functions Console → State Machines → Definition tab shows your workflow</td></tr>
+      <tr><td>Lambda</td><td><code>tickit-s3-event-trigger</code></td><td>Lambda Console → Functions → has states:StartExecution permission</td></tr>
+      <tr><td>S3</td><td>Event notification</td><td>S3 → Bucket → Properties → Event notifications → tickit-done-trigger configured</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Quick sanity check — view the Step Function graph</h3>
+  <ol>
+    <li>Step Functions Console → click <code>tickit-etl-pipeline</code></li>
+    <li>Click <strong>"Definition"</strong> tab to see the visual graph</li>
+    <li>You should see: Parallel block (6 branches) → LoadToRedshift → CheckStatus loops → LoadDimensions → LoadFacts → Success</li>
+    <li>Verify error paths exist (dashed lines to failure states)</li>
+  </ol>
+</div>
+
+<!-- PART 4: RESET AND RUN FULL PIPELINE -->
+<div class="section">
+  <h2>Part 4 — Reset &amp; Run the Full Automated Pipeline</h2>
+  <p><strong>Estimated time:</strong> ~12 minutes (pipeline execution)</p>
+
+  <p>Before we run the full pipeline, let's reset the data to start clean — this simulates "Day 1" in production.</p>
+
+  <h3>Step 1: Clear previous test data from Redshift</h3>
+  <p>Run in <strong>Redshift Query Editor v2</strong>:</p>
+  <div class="code-block">-- Reset everything (simulate fresh deployment)
+TRUNCATE stage.users; TRUNCATE stage.venue; TRUNCATE stage.category;
+TRUNCATE stage.event; TRUNCATE stage.sales; TRUNCATE stage.listing;
+TRUNCATE fact.sales; TRUNCATE fact.listing;
+DELETE FROM dim.users; DELETE FROM dim.event;
+-- dim.date stays populated (it's pre-loaded, not pipeline-driven)</div>
+
+  <h3>Step 2: Clear Silver layer in S3</h3>
+  <div class="code-block">BUCKET="ent-dw-ticket-sales-$(aws sts get-caller-identity --query Account --output text)"
+aws s3 rm s3://$BUCKET/silver/ --recursive</div>
+
+  <h3>Step 3: Trigger the pipeline</h3>
+  <div class="code-block"># Upload the .done file — this triggers the entire pipeline automatically
+aws s3 cp ~/Live-Diamond-Glue-Redshift-Project/infrastructure/tickit.done s3://$BUCKET/bronze/tickit.done</div>
+
+  <div class="info-box">
+    ℹ️ <strong>What happens now:</strong><br>
+    1. S3 detects <code>tickit.done</code> → invokes trigger Lambda<br>
+    2. Lambda starts Step Function execution<br>
+    3. Step Function runs all 6 ETL jobs in parallel<br>
+    4. After all succeed → calls sp_load_staging<br>
+    5. After staging → calls sp_load_dimensions (SCD Type 2)<br>
+    6. After dimensions → calls sp_load_facts (surrogate key lookups)<br>
+    7. On success → publishes SNS notification
+  </div>
+
+  <h3>Step 4: Monitor execution</h3>
+  <ol>
+    <li>Open <strong>Step Functions Console</strong> → <code>tickit-etl-pipeline</code></li>
+    <li>Click the running execution</li>
+    <li>Watch the <strong>Graph view</strong> — branches light up green as they complete</li>
+    <li>Track: ProcessAllData (parallel) → LoadToRedshift → LoadDimensions → LoadFacts → Success</li>
+  </ol>
+
+  <h3>Step 5: Confirm success</h3>
+  <ul>
+    <li>Execution status: <strong>Succeeded</strong> (green)</li>
+    <li>Check email for SNS notification</li>
+    <li>Note the total execution time: ________ minutes</li>
+  </ul>
+
+  <div class="success-box">
+    ✅ <strong>Pipeline succeeded?</strong> You just ran a fully automated, event-driven ETL pipeline that processed 6 datasets in parallel, loaded staging via COPY, applied SCD Type 2 dimension logic, and loaded facts with surrogate key lookups. All triggered by a single file upload. This is production-grade.
+  </div>
+</div>
+
+<!-- PART 5: VALIDATE FIRST RUN -->
+<div class="section">
+  <h2>Part 5 — Validate First Pipeline Run</h2>
+  <p><strong>Estimated time:</strong> ~10 minutes</p>
+
+  <p>Run these in <strong>Redshift Query Editor v2</strong>:</p>
+
+  <h3>5A: Record counts across all layers</h3>
+  <div class="code-block">SELECT 'stage.users' as tbl, COUNT(*) as cnt FROM stage.users
+UNION ALL SELECT 'stage.venue', COUNT(*) FROM stage.venue
+UNION ALL SELECT 'stage.category', COUNT(*) FROM stage.category
+UNION ALL SELECT 'stage.event', COUNT(*) FROM stage.event
+UNION ALL SELECT 'stage.sales', COUNT(*) FROM stage.sales
+UNION ALL SELECT 'stage.listing', COUNT(*) FROM stage.listing
+UNION ALL SELECT 'dim.users', COUNT(*) FROM dim.users
+UNION ALL SELECT 'dim.event', COUNT(*) FROM dim.event
+UNION ALL SELECT 'fact.sales', COUNT(*) FROM fact.sales
+UNION ALL SELECT 'fact.listing', COUNT(*) FROM fact.listing
+ORDER BY tbl;</div>
+
+  <h3>5B: Confirm all dimensions are current (first load = no history yet)</h3>
+  <div class="code-block">-- All records should be is_current = TRUE after first load
+SELECT 'dim.users' as dimension,
+       COUNT(*) as total,
+       COUNT(CASE WHEN is_current THEN 1 END) as current_records,
+       COUNT(CASE WHEN NOT is_current THEN 1 END) as expired_records
+FROM dim.users
+UNION ALL
+SELECT 'dim.event',
+       COUNT(*),
+       COUNT(CASE WHEN is_current THEN 1 END),
+       COUNT(CASE WHEN NOT is_current THEN 1 END)
+FROM dim.event;</div>
+
+  <h3>5C: Verify fact-to-dimension joins work</h3>
+  <div class="code-block">-- Top events by revenue (proves event surrogate key + denormalization works)
+SELECT e.eventname, e.catname, e.venuename, e.venuecity,
+       COUNT(s.salesid) as total_sales,
+       SUM(s.pricepaid) as total_revenue
+FROM fact.sales s
+JOIN dim.event e ON s.event_key = e.event_key
+WHERE e.is_current = TRUE
+GROUP BY e.eventname, e.catname, e.venuename, e.venuecity
+ORDER BY total_revenue DESC
+LIMIT 10;</div>
+
+  <div class="info-box">
+    ℹ️ <strong>Record these numbers!</strong> You'll compare them with the second run to prove SCD Type 2 creates new dimension versions without breaking existing fact references.
+  </div>
+</div>
+
+<!-- PART 6: SCD TYPE 2 TEST -->
+<div class="section">
+  <h2>Part 6 — Test SCD Type 2 (The Money Shot)</h2>
+  <p><strong>Estimated time:</strong> ~15 minutes</p>
+
+  <p>This is the most important test. We upload <strong>modified data</strong> — users who changed their city, email, or phone — and run the pipeline again. The SCD Type 2 logic must detect the changes, expire old records, and insert new versions.</p>
+
+  <h3>Step 1: Capture "before" snapshot</h3>
+  <div class="code-block">-- Save these numbers before the second run
+SELECT 'BEFORE' as snapshot,
+       (SELECT COUNT(*) FROM dim.users) as dim_users_total,
+       (SELECT COUNT(*) FROM dim.users WHERE is_current = TRUE) as dim_users_current,
+       (SELECT COUNT(*) FROM dim.users WHERE is_current = FALSE) as dim_users_expired,
+       (SELECT COUNT(*) FROM fact.sales) as fact_sales_total;</div>
+
+  <h3>Step 2: Upload incremental (modified) data</h3>
+  <p>Run the following in <strong>CloudShell</strong> (where you unzipped the project in Session 1):</p>
+  <div class="code-block">BUCKET="ent-dw-ticket-sales-$(aws sts get-caller-identity --query Account --output text)"
+
+# Overwrite bronze files with modified versions
+aws s3 cp ~/Live-Diamond-Glue-Redshift-Project/sample-data/incremental/users.csv s3://$BUCKET/bronze/users.csv
+aws s3 cp ~/Live-Diamond-Glue-Redshift-Project/sample-data/incremental/event.csv s3://$BUCKET/bronze/event.csv
+aws s3 cp ~/Live-Diamond-Glue-Redshift-Project/sample-data/incremental/sales.csv s3://$BUCKET/bronze/sales.csv
+aws s3 cp ~/Live-Diamond-Glue-Redshift-Project/sample-data/incremental/listing.csv s3://$BUCKET/bronze/listing.csv</div>
+
+  <div class="info-box">
+    ℹ️ <strong>What changed:</strong> The incremental users.csv contains some users whose <code>city</code>, <code>email</code>, or <code>phone</code> have been modified. The SCD Type 2 logic in <code>sp_load_dimensions</code> will detect these differences and create new versions.
+  </div>
+
+  <div class="warning-box">
+    ⚠️ <strong>CloudShell session expired?</strong> If your CloudShell session timed out between sessions, the unzipped files may be gone. Re-upload and unzip: <code>cd ~ && unzip -o Live-Diamond-Glue-Redshift-Project.zip</code>
+  </div>
+
+  <h3>Step 3: Trigger the pipeline again (second run)</h3>
+  <div class="code-block"># Upload .done to trigger the pipeline (run in CloudShell)
+aws s3 cp ~/Live-Diamond-Glue-Redshift-Project/infrastructure/tickit.done s3://$BUCKET/bronze/tickit.done</div>
+
+  <h3>Step 4: Monitor and wait for success</h3>
+  <ol>
+    <li>Step Functions Console → new execution running</li>
+    <li>Wait for status: <strong>Succeeded</strong> (~8-12 minutes)</li>
+  </ol>
+
+  <h3>Step 5: Capture "after" snapshot</h3>
+  <div class="code-block">SELECT 'AFTER' as snapshot,
+       (SELECT COUNT(*) FROM dim.users) as dim_users_total,
+       (SELECT COUNT(*) FROM dim.users WHERE is_current = TRUE) as dim_users_current,
+       (SELECT COUNT(*) FROM dim.users WHERE is_current = FALSE) as dim_users_expired,
+       (SELECT COUNT(*) FROM fact.sales) as fact_sales_total;</div>
+
+  <h3>What to observe:</h3>
+  <table class="resource-table">
+    <thead><tr><th>Metric</th><th>Before (first run)</th><th>After (second run)</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>dim_users_total</td><td>~49,990</td><td><strong>Higher</strong></td><td>New versions added for changed users</td></tr>
+      <tr><td>dim_users_current</td><td>~49,990</td><td>~49,990 (same)</td><td>Still same number of distinct users</td></tr>
+      <tr><td>dim_users_expired</td><td>0</td><td><strong>&gt; 0</strong></td><td>Old versions expired</td></tr>
+      <tr><td>fact_sales_total</td><td>~172,456</td><td>May increase</td><td>New sales added (idempotent — no duplicates)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="success-box">
+    ✅ <strong>If expired > 0:</strong> SCD Type 2 is working. Old records were expired, new versions were inserted. The history is preserved.
+  </div>
+</div>
+
+<!-- PART 7: PROVE HISTORICAL TRACKING -->
+<div class="section">
+  <h2>Part 7 — Prove Historical Tracking Works</h2>
+  <p><strong>Estimated time:</strong> ~10 minutes</p>
+
+  <h3>7A: Find users with multiple versions</h3>
+  <div class="code-block">-- Users that have historical changes
+SELECT userid, COUNT(*) as version_count
+FROM dim.users
+GROUP BY userid
+HAVING COUNT(*) > 1
+ORDER BY version_count DESC
+LIMIT 20;</div>
+
+  <h3>7B: Examine a specific user's full history</h3>
+  <div class="code-block">-- Pick a userid from above and trace its history
+-- Replace XXXX with an actual userid
+SELECT user_key, userid, firstname, lastname, 
+       city, state, email, phone,
+       effective_date, expiry_date, is_current,
+       updated_ts
+FROM dim.users
+WHERE userid = XXXX
+ORDER BY effective_date;
+
+-- You should see:
+-- Row 1: is_current=FALSE, expiry_date=yesterday  (OLD version — EXPIRED)
+-- Row 2: is_current=TRUE,  expiry_date=9999-12-31 (NEW version — CURRENT)</div>
+
+  <h3>7C: Point-in-time query</h3>
+  <div class="code-block">-- "What was this user's information as of TODAY?"
+SELECT * FROM dim.users
+WHERE userid = XXXX
+  AND CURRENT_DATE BETWEEN effective_date AND COALESCE(expiry_date, '9999-12-31'::date);
+
+-- "What was this user's information BEFORE the change?"
+SELECT * FROM dim.users
+WHERE userid = XXXX
+  AND is_current = FALSE
+ORDER BY expiry_date DESC
+LIMIT 1;</div>
+
+  <h3>7D: Prove fact table still references correct version</h3>
+  <div class="code-block">-- Sales made by this user still reference their OLD surrogate key
+-- This means historical analytics stay accurate
+SELECT s.salesid, s.saletime, s.pricepaid,
+       u.user_key, u.city, u.state, u.is_current, u.effective_date, u.expiry_date
+FROM fact.sales s
+JOIN dim.users u ON s.seller_key = u.user_key
+WHERE u.userid = XXXX
+ORDER BY s.saletime
+LIMIT 10;
+
+-- Note: seller_key points to a SPECIFIC version (possibly the expired one)
+-- This is correct! The sale was made when the user was at that address.</div>
+
+  <div class="takeaway-box">
+    <strong>Interview Answer — SCD Type 2:</strong><br><br>
+    "When a user's attribute changes — say they move from Denver to Seattle — I don't overwrite the record. I expire the old version by setting <code>is_current = FALSE</code> and <code>expiry_date = yesterday</code>, then insert a new record with <code>is_current = TRUE</code> and a new surrogate key. Existing fact records still reference the old surrogate key, so a sale made in Denver is correctly attributed to Denver even though the user now lives in Seattle. This enables point-in-time analysis — I can query 'show me this user's state as of any historical date' using the effective_date/expiry_date range."
+  </div>
+</div>
+
+<!-- PART 8: ANALYTICS VALIDATION -->
+<div class="section">
+  <h2>Part 8 — Run Analytical Views (Prove Business Value)</h2>
+  <p><strong>Estimated time:</strong> ~10 minutes</p>
+
+  <p>These views answer the business requirements from Session 1. Run each one and confirm meaningful results.</p>
+
+  <h3>8A: "Which venues make the most money?"</h3>
+  <div class="code-block">SELECT * FROM v_venue_performance LIMIT 15;
+
+-- Uses denormalized dim.event — venuename, venuecity come directly
+-- from the dimension (no separate venue table join needed)</div>
+
+  <h3>8B: "Who are our best customers?"</h3>
+  <div class="code-block">SELECT * FROM v_seller_performance LIMIT 15;
+
+-- Role-playing dimension: fact.sales.seller_key → dim.users</div>
+
+  <h3>8C: "What events sell best?"</h3>
+  <div class="code-block">SELECT * FROM v_top_events LIMIT 15;
+
+-- All in one join: fact.sales → dim.event (has event + venue + category)</div>
+
+  <h3>8D: "Revenue trends over time?"</h3>
+  <div class="code-block">SELECT * FROM v_monthly_sales ORDER BY year, month_num;
+
+-- Uses dim.date (DISTSTYLE ALL — replicated on every node, zero shuffle)</div>
+
+  <h3>8E: Category performance</h3>
+  <div class="code-block">SELECT * FROM v_category_performance;
+
+-- catgroup, catname from dim.event (denormalized — no dim_category needed)</div>
+
+  <div class="success-box">
+    ✅ <strong>All 4 business requirements answered:</strong><br>
+    • Venue revenue → v_venue_performance ✓<br>
+    • Best customers → v_seller_performance ✓<br>
+    • Best events → v_top_events ✓<br>
+    • Revenue forecast data → v_monthly_sales ✓
+  </div>
+</div>
+
+<!-- PART 9: BUSINESS IMPACT METRICS -->
+<div class="section">
+  <h2>Part 9 — Record Your Business Impact Metrics</h2>
+
+  <div class="code-block">-- Metrics for your resume and interviews
+SELECT 
+    (SELECT COUNT(*) FROM fact.sales) + (SELECT COUNT(*) FROM fact.listing) as total_records_processed,
+    (SELECT SUM(pricepaid) FROM fact.sales) as total_revenue_in_warehouse,
+    (SELECT COUNT(*) FROM dim.users WHERE is_current = FALSE) as historical_versions_tracked,
+    (SELECT COUNT(DISTINCT userid) FROM dim.users) as unique_users;</div>
+
+  <h3>Fill in your numbers:</h3>
+  <table class="resource-table">
+    <thead><tr><th>Metric</th><th>Your Number</th></tr></thead>
+    <tbody>
+      <tr><td>Total records processed (sales + listings)</td><td>________</td></tr>
+      <tr><td>Total revenue tracked in warehouse</td><td>$________</td></tr>
+      <tr><td>Historical versions created (SCD Type 2)</td><td>________</td></tr>
+      <tr><td>Pipeline execution time (automated)</td><td>________ min</td></tr>
+      <tr><td>ETL jobs running in parallel</td><td>6</td></tr>
+      <tr><td>Cost per pipeline run (estimated)</td><td>~$________</td></tr>
+    </tbody>
+  </table>
+
+  <div class="metric-grid">
+    <div class="metric-card">
+      <div class="value">6 parallel</div>
+      <div class="label">ETL jobs (15 min → 3 min)</div>
+    </div>
+    <div class="metric-card">
+      <div class="value">60-90%</div>
+      <div class="label">Cost savings (job selection)</div>
+    </div>
+    <div class="metric-card">
+      <div class="value">1 join</div>
+      <div class="label">vs 3 (denormalization)</div>
+    </div>
+  </div>
+</div>
+
+<!-- PART 10: TEARDOWN -->
+<div class="section">
+  <h2>Part 10 — Teardown (DELETE ALL RESOURCES)</h2>
+
+  <div class="warning-box">
+    ⚡ <strong>DO THIS NOW. Do not leave resources running after Session 3.</strong>
+  </div>
+
+  <h3>Run the teardown script</h3>
+  <div class="code-block">cd ~/Live-Diamond-Glue-Redshift-Project/infrastructure && bash teardown.sh</div>
+
+  <h3>What gets deleted:</h3>
+  <table class="resource-table">
+    <thead><tr><th>Resource</th><th>Charges When...</th><th>Deleted</th></tr></thead>
+    <tbody>
+      <tr><td>Redshift Serverless (ent-dw-1)</td><td>Per-second during active queries (~$2.88/hr)</td><td>✅</td></tr>
+      <tr><td>Step Functions</td><td>Per state transition (negligible)</td><td>✅</td></tr>
+      <tr><td>Glue Jobs (4 jobs)</td><td>Only during execution</td><td>✅</td></tr>
+      <tr><td>Lambda Functions (3)</td><td>Per-invocation (negligible)</td><td>✅</td></tr>
+      <tr><td>S3 Bucket + all data</td><td>Storage (~$0.02)</td><td>✅</td></tr>
+      <tr><td>SNS Topic</td><td>Per notification (negligible)</td><td>✅</td></tr>
+      <tr><td>IAM Roles</td><td>No charge</td><td>✅</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Verify deletion</h3>
+  <div class="code-block">aws cloudformation list-stacks --stack-status-filter DELETE_COMPLETE --query 'StackSummaries[?contains(StackName, `tickit`)].{Name:StackName,Status:StackStatus}' --output table</div>
+</div>
+
+<!-- HOMEWORK / WRITE-UP -->
+<div class="section">
+  <h2>Homework — Write Up Your Project for Interviews</h2>
+
+  <p>Write a 3-5 minute explanation of this project in your own words. Practice it out loud. Cover:</p>
+
+  <h3>1. Business Problem (30 seconds)</h3>
+  <ul>
+    <li>What is TICKIT? What analytics do the business teams need?</li>
+    <li>What's the data volume? What's the delivery cadence?</li>
+  </ul>
+
+  <h3>2. Architecture Decisions (60 seconds)</h3>
+  <ul>
+    <li>Why star schema over normalized?</li>
+    <li>Why denormalize venue + category into dim.event?</li>
+    <li>Why different compute types for different data volumes?</li>
+    <li>Why event-driven (S3 trigger) over scheduled (cron)?</li>
+  </ul>
+
+  <h3>3. Technical Implementation (90 seconds)</h3>
+  <ul>
+    <li>Walk through the pipeline: Bronze → Silver → Stage → Dim → Fact</li>
+    <li>Explain SCD Type 2: expire + insert pattern</li>
+    <li>Explain surrogate key lookups in fact loading</li>
+    <li>Explain parallel processing in Step Functions</li>
+  </ul>
+
+  <h3>4. Results &amp; Impact (30 seconds)</h3>
+  <ul>
+    <li>Records processed, pipeline time, cost savings</li>
+    <li>What business questions are now answerable?</li>
+  </ul>
+
+  <div class="takeaway-box">
+    <strong>The Full Interview Narrative:</strong><br><br>
+    "I built a production data warehouse on Redshift Serverless for a ticket sales platform processing 52M+ records. The ETL pipeline uses cost-optimized job selection — Lambda for reference data, Python Shell for medium datasets, Spark for high-volume transactions — achieving 60-90% cost savings over a naive approach. The star schema implements SCD Type 2 for historical tracking with denormalized dimensions that eliminate joins. Step Functions orchestrates 6 parallel ETL jobs triggered automatically by an S3 event when source data arrives nightly. The pipeline runs in ~3 minutes end-to-end, and the SCD Type 2 implementation enables point-in-time analytics for revenue attribution — critical when customer attributes change over time."
+  </div>
+</div>
+
+<!-- FINAL BANNER -->
+<div class="banner-purple" style="text-align: center; font-size: 1.1em; margin-top: 2rem;">
+  🏆 <strong>You built a production-grade enterprise data warehouse from scratch — schema design, ETL development, orchestration, and SCD testing. Go crack interviews and apply for the DEH Hall of Fame Award.</strong>
+</div>
+
+<div class="footer">
+  <p>&copy; Sachin Chandrashekhar — Data Engineering Hub. All Rights Reserved.</p>
+</div>
+
+</div>
+</body>
+</html>

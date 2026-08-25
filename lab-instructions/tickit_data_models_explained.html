@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TICKIT Data Models — Conceptual, Logical & Physical | DEH Diamond</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #ffffff; color: #1f1840; min-height: 100vh; padding: 2rem; line-height: 1.7; }
+.container { max-width: 900px; margin: 0 auto; }
+.brand-header { text-align: center; margin-bottom: 1.5rem; padding: 1.5rem 2rem; background: #1f1840; border-radius: 12px; color: #ffffff; }
+.brand-header h1 { font-size: 2rem; color: #93C572; margin-bottom: 0.3rem; }
+.brand-header .subtitle { font-size: 1.1rem; color: #e0e0e0; }
+.brand-header .brand-name { font-size: 0.85rem; color: #93C572; margin-top: 0.8rem; font-weight: 600; letter-spacing: 0.5px; }
+.section { background: #f9f9fc; border: 1px solid #e0dce8; border-radius: 12px; padding: 1.8rem; margin-bottom: 1.5rem; page-break-inside: avoid; }
+.section h2 { font-size: 1.3rem; color: #1f1840; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #93C572; }
+.section h3 { font-size: 1.05rem; color: #1f1840; margin-top: 1.3rem; margin-bottom: 0.5rem; }
+.section p, .section li { color: #333; margin-bottom: 0.5rem; }
+.section ul, .section ol { padding-left: 1.5rem; margin-top: 0.5rem; }
+code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; color: #1f1840; }
+.code-block { background: #1a1a2e; border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; font-family: 'Courier New', Courier, monospace; font-size: 0.82rem; color: #7fdbca; overflow-x: auto; white-space: pre; line-height: 1.6; }
+.arch-block { background: #1a1a2e; border-radius: 8px; padding: 1.5rem; margin: 1rem 0; font-family: 'Courier New', Courier, monospace; font-size: 0.75rem; color: #7fdbca; overflow-x: auto; white-space: pre; line-height: 1.5; }
+.warning-box { background: #fff8e1; border-left: 4px solid #f9a825; border-radius: 6px; padding: 0.8rem 1rem; margin: 0.8rem 0; color: #5d4e00; font-size: 0.9rem; }
+.info-box { background: #e3f2fd; border-left: 4px solid #1976d2; border-radius: 6px; padding: 0.8rem 1rem; margin: 0.8rem 0; color: #0d47a1; font-size: 0.9rem; }
+.success-box { background: #e8f5e9; border-left: 4px solid #43a047; border-radius: 6px; padding: 0.8rem 1rem; margin: 0.8rem 0; color: #1b5e20; font-size: 0.9rem; }
+.banner-purple { background: #f3e5f5; border: 2px solid #7b1fa2; border-left: 6px solid #7b1fa2; border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 1.5rem; color: #4a148c; font-size: 0.92rem; }
+.layer-box { background: #f9f9fc; border: 2px solid #93C572; border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; }
+.takeaway-box { background: #1f1840; border-radius: 12px; padding: 1.5rem 2rem; margin: 1.5rem 0; color: #e0e0e0; }
+.takeaway-box strong { color: #93C572; }
+.resource-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+.resource-table th { background: #1f1840; color: #93C572; padding: 0.7rem 1rem; text-align: left; font-weight: 600; }
+.resource-table td { padding: 0.6rem 1rem; border-bottom: 1px solid #e0dce8; color: #333; }
+.resource-table tr:nth-child(even) { background: #f4f2f8; }
+.footer { text-align: center; margin-top: 2rem; padding: 1.5rem; border-top: 2px solid #1f1840; color: #1f1840; font-size: 0.85rem; font-weight: 600; }
+@media print { body { padding: 0.5rem; } .section, .takeaway-box { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="brand-header">
+  <h1>📐 TICKIT Data Models Explained</h1>
+  <p class="subtitle">From Conceptual → Logical → Physical: The Complete Modeling Journey</p>
+  <p class="brand-name">Sachin Chandrashekhar — Data Engineering Hub</p>
+</div>
+
+<div class="banner-purple">
+  🏆 <strong>Why this matters:</strong> In interviews, you'll be asked "how did you arrive at this schema?" If you only know the final DDL, you can't answer. Understanding the modeling progression shows you can think at the design level — not just the implementation level.
+</div>
+
+<!-- OVERVIEW -->
+<div class="section">
+  <h2>The Three Levels of Data Modeling</h2>
+
+  <table class="resource-table">
+    <thead><tr><th>Level</th><th>What It Answers</th><th>Who Creates It</th><th>Contains</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Conceptual</strong></td><td>"What entities exist and how do they relate?"</td><td>Business Analysts + Data Modelers</td><td>Entities, relationships — no columns, no types</td></tr>
+      <tr><td><strong>Logical</strong></td><td>"What attributes does each entity have?"</td><td>Data Modelers</td><td>Tables, columns, data types, PKs, FKs — no platform specifics</td></tr>
+      <tr><td><strong>Physical</strong></td><td>"How do we optimize this for our specific database?"</td><td>Data Engineers + Data Modelers</td><td>Dist keys, sort keys, compression, partitioning, indexing</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-box">
+    ℹ️ <strong>Analogy:</strong> Conceptual = architect's sketch on a napkin. Logical = detailed blueprint with room dimensions. Physical = construction plan with specific materials, pipe sizes, and wiring for the actual building site.
+  </div>
+</div>
+
+<!-- CONCEPTUAL MODEL -->
+<div class="section">
+  <h2>1. Conceptual Model — "What exists?"</h2>
+
+  <p>The conceptual model identifies the core business entities and their relationships. No columns, no data types — just "what things exist and how do they connect."</p>
+
+  <img src="images/model_conceptual.png" alt="TICKIT Conceptual Model" style="width:100%;max-width:750px;display:block;margin:1rem auto;border-radius:8px;" />
+
+  <h3>Key business questions this answers:</h3>
+  <ul>
+    <li>What are the core entities? — Users, Events, Venues, Categories, Listings, Sales</li>
+    <li>How do they relate? — Users create listings, users buy from listings, events happen at venues</li>
+    <li>What's the grain? — One sale = one transaction where a buyer purchases tickets from a listing</li>
+  </ul>
+</div>
+
+<!-- LOGICAL MODEL: NORMALIZED (OLTP) -->
+<div class="section">
+  <h2>2. Logical Model — OLTP (Normalized / 3NF)</h2>
+
+  <p>The logical model for the <strong>source system</strong> (OLTP) is normalized. This is how the data lives in the operational database that runs the ticketing application.</p>
+
+  <img src="images/model_oltp_normalized.png" alt="TICKIT OLTP Normalized Model" style="width:100%;max-width:850px;display:block;margin:1rem auto;border-radius:8px;" />
+
+  <div class="warning-box">
+    🎯 <strong>Why this doesn't work for analytics:</strong> "Show me revenue by venue and category" requires joining SALES → EVENT → VENUE → CATEGORY. On millions of rows, that's slow. Data warehouses solve this by denormalizing — duplicating data to reduce joins.
+  </div>
+</div>
+
+<!-- LOGICAL MODEL: DIMENSIONAL (STAR) -->
+<div class="section">
+  <h2>3. Logical Model — Dimensional (Star Schema for OLAP)</h2>
+
+  <p>The data modelers transform the normalized OLTP model into a <strong>star schema</strong> optimized for analytical queries. This is what we receive as data engineers.</p>
+
+  <img src="images/star_schema.png" alt="TICKIT Star Schema OLAP Model" style="width:100%;max-width:900px;display:block;margin:1rem auto;border-radius:8px;" />
+
+  <h3>What changed from normalized to star?</h3>
+  <table class="resource-table">
+    <thead><tr><th>Normalized (OLTP)</th><th>Star Schema (OLAP)</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>VENUE is a separate table</td><td>Venue attributes flattened into DIM_EVENT</td><td>Eliminates a JOIN for every query that needs venue info</td></tr>
+      <tr><td>CATEGORY is a separate table</td><td>Category attributes flattened into DIM_EVENT</td><td>Eliminates another JOIN</td></tr>
+      <tr><td>Natural keys (userid, eventid)</td><td>Surrogate keys (user_key, event_key)</td><td>SCD Type 2 needs a unique key per version</td></tr>
+      <tr><td>No history tracking</td><td>effective_date, expiry_date, is_current</td><td>Track changes over time for accurate analytics</td></tr>
+      <tr><td>SALES has sellerid + buyerid (both FK to USERS)</td><td>seller_key + buyer_key (both FK to DIM_USERS)</td><td>Role-playing dimension — same dim, two roles</td></tr>
+    </tbody>
+  </table>
+
+  <div class="success-box">
+    ✅ <strong>Result:</strong> "Revenue by venue and category" is now: <code>JOIN fact_sales → dim_event</code> (1 join). The denormalized dim_event already has venue and category attributes inside it.
+  </div>
+</div>
+
+<!-- PHYSICAL MODEL -->
+<div class="section">
+  <h2>4. Physical Model — Optimized for Redshift</h2>
+
+  <p>This is where <strong>we (data engineers)</strong> add our expertise. We take the logical star schema and apply Redshift-specific physical optimizations.</p>
+
+  <h3>What we add:</h3>
+  <table class="resource-table">
+    <thead><tr><th>Optimization</th><th>What It Does</th><th>Why It Matters on Redshift</th></tr></thead>
+    <tbody>
+      <tr><td><strong>DISTKEY</strong></td><td>Determines how rows are distributed across nodes</td><td>Co-locating related data eliminates network shuffles during JOINs</td></tr>
+      <tr><td><strong>SORTKEY</strong></td><td>Determines physical row order on disk</td><td>Zone maps can skip irrelevant blocks — massive speedup for range queries</td></tr>
+      <tr><td><strong>DISTSTYLE ALL</strong></td><td>Replicates entire table on every node</td><td>Small tables never need network transfer for joins</td></tr>
+      <tr><td><strong>IDENTITY columns</strong></td><td>Auto-incrementing surrogate keys</td><td>Redshift generates unique keys without sequences</td></tr>
+      <tr><td><strong>ENCODE / Compression</strong></td><td>Column-level compression algorithms</td><td>Reduces storage and I/O (Redshift auto-selects when using COPY)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Physical DDL (what we hand to DBAs)</h3>
+  <div class="code-block">-- PHYSICAL MODEL: Star Schema optimized for Redshift
+
+-- dim.users: SCD Type 2
+CREATE TABLE dim.users (
+    user_key BIGINT IDENTITY(1,1) PRIMARY KEY,
+    userid INTEGER NOT NULL,
+    username VARCHAR(8),
+    firstname VARCHAR(30),
+    lastname VARCHAR(30),
+    city VARCHAR(30),
+    state CHAR(2),
+    email VARCHAR(100),
+    phone CHAR(14),
+    likesports BOOLEAN,
+    -- ... (boolean preferences) ...
+    effective_date DATE NOT NULL,
+    expiry_date DATE,
+    is_current BOOLEAN DEFAULT TRUE,
+    created_ts TIMESTAMP DEFAULT GETDATE(),
+    updated_ts TIMESTAMP DEFAULT GETDATE()
+) DISTKEY(userid) SORTKEY(userid, effective_date);
+--   ▲                ▲
+--   │                └── Compound sort: find user fast, then find version by date
+--   └── Distribute by userid: joins with staging on userid stay node-local
+
+-- dim.event: Denormalized + SCD Type 2
+CREATE TABLE dim.event (
+    event_key BIGINT IDENTITY(1,1) PRIMARY KEY,
+    eventid INTEGER NOT NULL,
+    eventname VARCHAR(200),
+    starttime TIMESTAMP,
+    venue_source_id SMALLINT,
+    venuename VARCHAR(100),      -- DENORMALIZED from venue
+    venuecity VARCHAR(30),       -- DENORMALIZED from venue
+    venuestate CHAR(2),          -- DENORMALIZED from venue
+    venueseats INTEGER,          -- DENORMALIZED from venue
+    category_source_id SMALLINT,
+    catgroup VARCHAR(10),        -- DENORMALIZED from category
+    catname VARCHAR(10),         -- DENORMALIZED from category
+    catdesc VARCHAR(50),         -- DENORMALIZED from category
+    effective_date DATE NOT NULL,
+    expiry_date DATE,
+    is_current BOOLEAN DEFAULT TRUE
+) DISTKEY(eventid) SORTKEY(eventid, effective_date);
+--   ▲                    ▲
+--   │                    └── Same compound sort pattern for SCD lookups
+--   └── Co-located with fact.sales (which also uses eventid-based dist)
+
+-- dim.date: Small, replicated everywhere
+CREATE TABLE dim.date (
+    dateid SMALLINT PRIMARY KEY,
+    caldate DATE NOT NULL,
+    day_name VARCHAR(9),
+    month_name VARCHAR(9),
+    month_num SMALLINT,
+    quarter SMALLINT,
+    year SMALLINT,
+    is_weekend BOOLEAN,
+    is_holiday BOOLEAN
+) DISTSTYLE ALL;
+--          ▲
+--          └── ~15K rows — replicate on every node, never shuffle for joins
+
+-- fact.sales: Transaction grain
+CREATE TABLE fact.sales (
+    salesid INTEGER PRIMARY KEY,
+    listid INTEGER,
+    seller_key BIGINT,     -- FK → dim.users
+    buyer_key BIGINT,      -- FK → dim.users (role-playing)
+    event_key BIGINT,      -- FK → dim.event
+    dateid SMALLINT,       -- FK → dim.date
+    qtysold SMALLINT,      -- MEASURE
+    pricepaid DECIMAL(8,2),-- MEASURE
+    commission DECIMAL(8,2),-- MEASURE
+    saletime TIMESTAMP
+) DISTKEY(event_key) SORTKEY(saletime);
+--   ▲                    ▲
+--   │                    └── Time-based analytics: WHERE saletime BETWEEN ...
+--   └── Co-located with dim.event for the most common join</div>
+</div>
+
+<!-- STAR vs SNOWFLAKE -->
+<div class="section">
+  <h2>5. Star Schema vs Snowflake Schema — Why We Chose Star</h2>
+
+  <p>A common interview question: "Why star schema over snowflake?"</p>
+
+  <img src="images/model_star_vs_snowflake.png" alt="Star Schema vs Snowflake Schema Comparison" style="width:100%;max-width:850px;display:block;margin:1rem auto;border-radius:8px;" />
+
+  <table class="resource-table">
+    <thead><tr><th>Aspect</th><th>Snowflake</th><th>Star (our choice)</th></tr></thead>
+    <tbody>
+      <tr><td>Joins for typical query</td><td>3-4 joins</td><td><strong>1-2 joins</strong></td></tr>
+      <tr><td>Storage</td><td>Less redundancy</td><td>More redundancy (venue/category duplicated)</td></tr>
+      <tr><td>Query performance</td><td>Slower (more shuffles)</td><td><strong>Faster (fewer joins = fewer redistributions)</strong></td></tr>
+      <tr><td>ETL complexity</td><td>Simpler loads</td><td>Slightly more complex (denormalize during load)</td></tr>
+      <tr><td>Best for</td><td>Storage-constrained or highly normalized environments</td><td><strong>Analytics-heavy workloads (Redshift, BigQuery)</strong></td></tr>
+    </tbody>
+  </table>
+
+  <div class="takeaway-box">
+    <strong>Interview Answer:</strong><br><br>
+    "I chose star schema over snowflake because on Redshift, every join requires data redistribution across nodes. By denormalizing venue and category attributes into the event dimension, I reduced the typical analytical query from 4 joins to 1 join. The storage cost of duplicating 202 venue records and 11 category records across events is negligible compared to the performance gain on 22M+ sales transactions."
+  </div>
+</div>
+
+<!-- PROGRESSION SUMMARY -->
+<div class="section">
+  <h2>6. The Full Progression — Summary</h2>
+
+  <table class="resource-table">
+    <thead><tr><th>Stage</th><th>Model</th><th>Tables</th><th>Optimizations</th></tr></thead>
+    <tbody>
+      <tr><td>1. Conceptual</td><td>Entities + relationships</td><td>6 entities identified</td><td>None — just boxes and lines</td></tr>
+      <tr><td>2. Logical (OLTP)</td><td>Normalized 3NF</td><td>6 tables, FKs, no redundancy</td><td>None — optimized for writes</td></tr>
+      <tr><td>3. Logical (OLAP)</td><td>Star Schema</td><td>3 dims + 2 facts, denormalized, SCD2</td><td>None — platform-agnostic</td></tr>
+      <tr><td>4. Physical (Redshift)</td><td>Star Schema + Redshift tuning</td><td>Same as logical OLAP</td><td>DISTKEY, SORTKEY, DISTSTYLE ALL, IDENTITY</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Who does what:</h3>
+  <ol>
+    <li><strong>Business Analysts + Data Modelers</strong> → Conceptual model (entities, grain, relationships)</li>
+    <li><strong>Data Modelers</strong> → Logical OLAP model (star schema, SCD decisions, denormalization)</li>
+    <li><strong>Data Engineers (us)</strong> → Physical model (apply dist/sort keys, hand to DBAs)</li>
+    <li><strong>DBAs</strong> → Deploy to Redshift, manage access</li>
+    <li><strong>Data Engineers (us)</strong> → Build ETL pipeline that populates the warehouse</li>
+  </ol>
+</div>
+
+<div class="footer">
+  <p>&copy; Sachin Chandrashekhar — Data Engineering Hub. All Rights Reserved.</p>
+</div>
+
+</div>
+</body>
+</html>

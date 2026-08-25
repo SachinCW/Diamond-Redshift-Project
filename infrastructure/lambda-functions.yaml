@@ -1,0 +1,137 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Lambda functions for TICKIT small data processing'
+
+Resources:
+  # IAM Role for Lambda functions
+  LambdaExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: TickitLambdaRole
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+        - arn:aws:iam::aws:policy/AmazonS3FullAccess
+
+  # Category Lambda Function
+  CategoryLambda:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: tickit-category-processor
+      Runtime: python3.9
+      Handler: index.lambda_handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Timeout: 300
+      MemorySize: 512
+      Layers:
+        - arn:aws:lambda:us-east-1:336392948345:layer:AWSSDKPandas-Python39:1
+      Code:
+        ZipFile: |
+          import json
+          import boto3
+          import pandas as pd
+          from datetime import datetime
+          import io
+
+          def lambda_handler(event, context):
+              # Get account ID using STS
+              sts = boto3.client('sts')
+              account_id = sts.get_caller_identity()['Account']
+              bucket = f'ent-dw-ticket-sales-{account_id}'
+              
+              s3 = boto3.client('s3')
+              
+              try:
+                  # Read from bronze folder
+                  response = s3.get_object(Bucket=bucket, Key='bronze/category.csv')
+                  df = pd.read_csv(io.BytesIO(response['Body'].read()))
+                  
+                  # Clean data
+                  df = df.dropna(subset=['catid'])
+                  df['catid'] = pd.to_numeric(df['catid'], errors='coerce').astype('int16')
+                  df['catgroup'] = df['catgroup'].str.strip()
+                  df['catname'] = df['catname'].str.strip()
+                  df['catdesc'] = df['catdesc'].str.strip()
+                  df['process_date'] = datetime.now().date()
+                  
+                  # Write to silver folder as parquet
+                  parquet_buffer = io.BytesIO()
+                  df.to_parquet(parquet_buffer, index=False)
+                  parquet_buffer.seek(0)
+                  
+                  s3.put_object(Bucket=bucket, Key='silver/category/category.parquet', Body=parquet_buffer.getvalue())
+                  
+                  return {'statusCode': 200, 'body': json.dumps(f'Processed {len(df)} category records')}
+              except Exception as e:
+                  return {'statusCode': 500, 'body': json.dumps(f'Error: {str(e)}')}
+
+  # Venue Lambda Function
+  VenueLambda:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: tickit-venue-processor
+      Runtime: python3.9
+      Handler: index.lambda_handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Timeout: 300
+      MemorySize: 512
+      Layers:
+        - arn:aws:lambda:us-east-1:336392948345:layer:AWSSDKPandas-Python39:1
+      Code:
+        ZipFile: |
+          import json
+          import boto3
+          import pandas as pd
+          from datetime import datetime
+          import io
+
+          def lambda_handler(event, context):
+              # Get account ID using STS
+              sts = boto3.client('sts')
+              account_id = sts.get_caller_identity()['Account']
+              bucket = f'ent-dw-ticket-sales-{account_id}'
+              
+              s3 = boto3.client('s3')
+              
+              try:
+                  # Read from bronze folder
+                  response = s3.get_object(Bucket=bucket, Key='bronze/venue.csv')
+                  df = pd.read_csv(io.BytesIO(response['Body'].read()))
+                  
+                  # Clean data
+                  df = df.dropna(subset=['venueid'])
+                  df['venueid'] = pd.to_numeric(df['venueid'], errors='coerce').astype('int16')
+                  df['venuename'] = df['venuename'].str.strip()
+                  df['venuecity'] = df['venuecity'].str.strip()
+                  df['venuestate'] = df['venuestate'].str.upper().str.strip()
+                  df['venueseats'] = pd.to_numeric(df['venueseats'], errors='coerce').astype('int32')
+                  df['process_date'] = datetime.now().date()
+                  
+                  # Write to silver folder as parquet
+                  parquet_buffer = io.BytesIO()
+                  df.to_parquet(parquet_buffer, index=False)
+                  parquet_buffer.seek(0)
+                  
+                  s3.put_object(Bucket=bucket, Key='silver/venue/venue.parquet', Body=parquet_buffer.getvalue())
+                  
+                  return {'statusCode': 200, 'body': json.dumps(f'Processed {len(df)} venue records')}
+              except Exception as e:
+                  return {'statusCode': 500, 'body': json.dumps(f'Error: {str(e)}')}
+
+Outputs:
+  CategoryLambdaArn:
+    Description: Category Lambda Function ARN
+    Value: !GetAtt CategoryLambda.Arn
+    
+  VenueLambdaArn:
+    Description: Venue Lambda Function ARN
+    Value: !GetAtt VenueLambda.Arn
+    
+  LambdaRoleArn:
+    Description: Lambda Execution Role ARN
+    Value: !GetAtt LambdaExecutionRole.Arn

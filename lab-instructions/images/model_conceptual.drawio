@@ -1,0 +1,77 @@
+<mxfile host="app.diagrams.net" modified="2026-08-12T00:00:00.000Z" agent="drawio-cli" version="31.1.8">
+  <diagram name="Conceptual Model" id="conceptual">
+    <mxGraphModel dx="900" dy="650" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="650" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="TICKIT — Conceptual Model" style="text;html=1;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;fontColor=#1f1840;" vertex="1" parent="1">
+          <mxGeometry x="280" y="10" width="340" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Entities and relationships only — no columns, no data types" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontStyle=2;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="250" y="35" width="400" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- USER -->
+        <mxCell id="user" value="&lt;b&gt;USER&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#333333;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="80" y="200" width="130" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- EVENT -->
+        <mxCell id="event" value="&lt;b&gt;EVENT&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#333333;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="380" y="80" width="130" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- VENUE -->
+        <mxCell id="venue" value="&lt;b&gt;VENUE&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#333333;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="620" y="80" width="130" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- CATEGORY -->
+        <mxCell id="category" value="&lt;b&gt;CATEGORY&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#333333;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="620" y="200" width="130" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- LISTING -->
+        <mxCell id="listing" value="&lt;b&gt;LISTING&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#333333;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="230" y="350" width="130" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- SALE -->
+        <mxCell id="sale" value="&lt;b&gt;SALE&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontColor=#333333;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="500" y="350" width="130" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Relationships -->
+        <mxCell id="r1" value="sells tickets" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.5;fontSize=9;fontStyle=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="user" target="listing">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" value="buys tickets" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.5;fontSize=9;fontStyle=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="user" target="sale">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r3" value="for listing" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.5;fontSize=9;fontStyle=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="listing" target="sale">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r4" value="hosted at" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.5;fontSize=9;fontStyle=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="event" target="venue">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r5" value="belongs to" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.5;fontSize=9;fontStyle=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="event" target="category">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r6" value="for event" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.5;fontSize=9;fontStyle=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="listing" target="event">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r7" value="for event" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.5;fontSize=9;fontStyle=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="sale" target="event">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Grain note -->
+        <mxCell id="grain" value="&lt;b&gt;Grain:&lt;/b&gt; One SALE = one transaction where a buyer purchases tickets from a listing for a specific event" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#333333;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="150" y="450" width="600" height="30" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

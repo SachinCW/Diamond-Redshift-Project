@@ -1,0 +1,55 @@
+Parameters:
+  AdminUsername:
+    Type: String
+    Default: admin
+    Description: Admin username for Redshift namespace
+  
+  AdminPassword:
+    Type: String
+    NoEcho: true
+    MinLength: 8
+    Description: Admin password for Redshift namespace (min 8 chars)
+
+Resources:
+  # IAM Role for Redshift to access S3
+  RedshiftRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: RedshiftServerlessRole  
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - redshift.amazonaws.com
+                - redshift-serverless.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonS3FullAccess
+
+  # Redshift Serverless Namespace
+  RedshiftNamespace:
+    Type: AWS::RedshiftServerless::Namespace
+    Properties:
+      NamespaceName: ent-dw-1
+      AdminUsername: !Ref AdminUsername
+      AdminUserPassword: !Ref AdminPassword
+
+      DefaultIamRoleArn: !GetAtt RedshiftRole.Arn
+      IamRoles:
+        - !GetAtt RedshiftRole.Arn
+
+  # Redshift Serverless Workgroup
+  RedshiftWorkgroup:
+    Type: AWS::RedshiftServerless::Workgroup
+    Properties:
+      WorkgroupName: ent-dw-1
+      NamespaceName: !Ref RedshiftNamespace
+      BaseCapacity: 8
+      PubliclyAccessible: true
+
+Outputs:
+  RedshiftEndpoint:
+    Description: Redshift Serverless Endpoint
+    Value: !GetAtt RedshiftWorkgroup.Workgroup.Endpoint.Address

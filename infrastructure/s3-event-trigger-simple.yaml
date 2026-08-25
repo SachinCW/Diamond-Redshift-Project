@@ -1,0 +1,109 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'S3 Event Trigger for TICKIT ETL Pipeline - Simple Version'
+
+Resources:
+  # IAM Role for S3 Event Trigger Lambda
+  S3EventTriggerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: TickitS3EventTriggerRole
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: StepFunctionExecute
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - states:StartExecution
+                Resource: !Sub 'arn:aws:states:${AWS::Region}:${AWS::AccountId}:stateMachine:tickit-etl-pipeline'
+
+  # Lambda Function to trigger Step Function
+  S3EventTriggerLambda:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: tickit-s3-event-trigger
+      Runtime: python3.9
+      Handler: index.lambda_handler
+      Role: !GetAtt S3EventTriggerRole.Arn
+      Timeout: 60
+      Code:
+        ZipFile: |
+          import json
+          import boto3
+          from datetime import datetime
+          
+          def lambda_handler(event, context):
+              stepfunctions = boto3.client('stepfunctions')
+              
+              # Extract S3 event details
+              for record in event['Records']:
+                  bucket = record['s3']['bucket']['name']
+                  key = record['s3']['object']['key']
+                  
+                  # Only process tickit.done file in bronze folder
+                  if key == 'bronze/tickit.done':
+                      try:
+                          # Start Step Function execution
+                          response = stepfunctions.start_execution(
+                              stateMachineArn=f'arn:aws:states:us-east-1:{context.invoked_function_arn.split(":")[4]}:stateMachine:tickit-etl-pipeline',
+                              name=f'tickit-etl-{int(datetime.now().timestamp())}',
+                              input=json.dumps({
+                                  'trigger': 's3-event',
+                                  'bucket': bucket,
+                                  'triggerFile': key,
+                                  'timestamp': datetime.now().isoformat()
+                              })
+                          )
+                          
+                          print(f'Started Step Function execution: {response["executionArn"]}')
+                          
+                      except Exception as e:
+                          print(f'Error starting Step Function: {str(e)}')
+                          raise e
+              
+              return {'statusCode': 200, 'body': 'ETL Pipeline triggered successfully'}
+
+  # Permission for S3 to invoke Lambda
+  S3InvokeLambdaPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref S3EventTriggerLambda
+      Action: lambda:InvokeFunction
+      Principal: s3.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub 'arn:aws:s3:::ent-dw-ticket-sales-${AWS::AccountId}'
+
+Outputs:
+  TriggerLambdaArn:
+    Description: S3 Event Trigger Lambda ARN
+    Value: !GetAtt S3EventTriggerLambda.Arn
+    Export:
+      Name: TickitTriggerLambdaArn
+    
+  ConfigureS3Command:
+    Description: AWS CLI command to configure S3 bucket notification
+    Value: !Sub |
+      aws s3api put-bucket-notification-configuration --bucket ent-dw-ticket-sales-${AWS::AccountId} --notification-configuration '{
+        "LambdaConfigurations": [{
+          "Id": "tickit-done-trigger",
+          "LambdaFunctionArn": "${S3EventTriggerLambda.Arn}",
+          "Events": ["s3:ObjectCreated:*"],
+          "Filter": {
+            "Key": {
+              "FilterRules": [
+                {"Name": "prefix", "Value": "bronze/"},
+                {"Name": "suffix", "Value": "tickit.done"}
+              ]
+            }
+          }
+        }]
+      }'

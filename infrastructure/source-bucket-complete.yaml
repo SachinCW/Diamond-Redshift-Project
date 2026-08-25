@@ -1,0 +1,61 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Complete source bucket setup with requester pays and cross-account access'
+
+Resources:
+  # Source data bucket
+  TickitSourceBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: ent-dw-ticket-sales-source-data-030798167757
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      RequestPaymentConfiguration:
+        Payer: Requester
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: false
+        RestrictPublicBuckets: false
+      Tags:
+        - Key: Project
+          Value: Diamond-TICKIT-Source
+        - Key: Purpose
+          Value: Cross-Account-Data-Sharing
+
+  # Cross-account access policy
+  SourceBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref TickitSourceBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowAuthenticatedAWSUsers
+            Effect: Allow
+            Principal:
+              AWS: '*'
+            Action:
+              - s3:GetObject
+              - s3:ListBucket
+            Resource:
+              - !Sub 'arn:aws:s3:::${TickitSourceBucket}'
+              - !Sub 'arn:aws:s3:::${TickitSourceBucket}/*'
+
+Outputs:
+  SourceBucketName:
+    Description: Source bucket name for data sharing
+    Value: !Ref TickitSourceBucket
+    Export:
+      Name: TickitSourceBucket
+      
+  SourceBucketArn:
+    Description: Source bucket ARN
+    Value: !GetAtt TickitSourceBucket.Arn
+    
+  AccessInstructions:
+    Description: How users access the data
+    Value: 'aws s3 cp s3://ent-dw-ticket-sales-source-data-030798167757/file.csv . --request-payer requester'

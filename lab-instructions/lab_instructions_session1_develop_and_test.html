@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 1: Develop & Test | DEH Diamond — Data Warehousing Mastery</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #ffffff; color: #1f1840; min-height: 100vh; padding: 2rem; line-height: 1.7; }
+.container { max-width: 900px; margin: 0 auto; }
+.brand-header { text-align: center; margin-bottom: 1.5rem; padding: 1.5rem 2rem; background: #1f1840; border-radius: 12px; color: #ffffff; }
+.brand-header h1 { font-size: 2rem; color: #93C572; margin-bottom: 0.3rem; }
+.brand-header .subtitle { font-size: 1.1rem; color: #e0e0e0; }
+.brand-header .brand-name { font-size: 0.85rem; color: #93C572; margin-top: 0.8rem; font-weight: 600; letter-spacing: 0.5px; }
+.banner-purple { background: #f3e5f5; border: 2px solid #7b1fa2; border-left: 6px solid #7b1fa2; border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 1.5rem; color: #4a148c; font-size: 0.92rem; }
+.warning-box { background: #fff8e1; border-left: 4px solid #f9a825; border-radius: 6px; padding: 0.8rem 1rem; margin: 0.8rem 0; color: #5d4e00; font-size: 0.9rem; }
+.info-box { background: #e3f2fd; border-left: 4px solid #1976d2; border-radius: 6px; padding: 0.8rem 1rem; margin: 0.8rem 0; color: #0d47a1; font-size: 0.9rem; }
+.success-box { background: #e8f5e9; border-left: 4px solid #43a047; border-radius: 6px; padding: 0.8rem 1rem; margin: 0.8rem 0; color: #1b5e20; font-size: 0.9rem; }
+.section { background: #f9f9fc; border: 1px solid #e0dce8; border-radius: 12px; padding: 1.8rem; margin-bottom: 1.5rem; page-break-inside: avoid; }
+.section h2 { font-size: 1.3rem; color: #1f1840; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #93C572; }
+.section h3 { font-size: 1.05rem; color: #1f1840; margin-top: 1.3rem; margin-bottom: 0.5rem; }
+.section p, .section li { color: #333; margin-bottom: 0.5rem; }
+.section ul, .section ol { padding-left: 1.5rem; margin-top: 0.5rem; }
+code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; color: #1f1840; }
+.code-block { background: #1a1a2e; border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; font-family: 'Courier New', Courier, monospace; font-size: 0.82rem; color: #7fdbca; overflow-x: auto; white-space: pre; line-height: 1.6; }
+.arch-block { background: #1a1a2e; border-radius: 8px; padding: 1.5rem; margin: 1rem 0; font-family: 'Courier New', Courier, monospace; font-size: 0.78rem; color: #7fdbca; overflow-x: auto; white-space: pre; line-height: 1.5; }
+.resource-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+.resource-table th { background: #1f1840; color: #93C572; padding: 0.7rem 1rem; text-align: left; font-weight: 600; }
+.resource-table td { padding: 0.6rem 1rem; border-bottom: 1px solid #e0dce8; color: #333; }
+.resource-table tr:nth-child(even) { background: #f4f2f8; }
+.whats-next { background: #1f1840; border-radius: 12px; padding: 2rem; margin-top: 2rem; margin-bottom: 1.5rem; color: #e0e0e0; }
+.whats-next h2 { color: #93C572; margin-bottom: 1rem; }
+.whats-next li { color: #d0d0d0; margin-bottom: 0.4rem; }
+.whats-next ul { padding-left: 1.5rem; }
+.footer { text-align: center; margin-top: 2rem; padding: 1.5rem; border-top: 2px solid #1f1840; color: #1f1840; font-size: 0.85rem; font-weight: 600; }
+@media print { body { padding: 0.5rem; } .section, .whats-next { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="brand-header">
+  <h1>🛠️ Session 1: Develop &amp; Test</h1>
+  <p class="subtitle">Build the Schema, ETL Scripts &amp; Stored Procedures — Then Prove Each One Works</p>
+  <p class="brand-name">Sachin Chandrashekhar — Data Engineering Hub</p>
+</div>
+
+<div class="warning-box">
+  ⚠️ <strong>Cost Warning — NOT free tier eligible:</strong><br>
+  • <strong>Redshift Serverless</strong>: 8 RPU = ~$2.88/hr (billed per-second during active queries only)<br>
+  • <strong>Glue Jobs (manual test runs)</strong>: Python Shell ~$0.44/hr, Spark ~$2.20/hr (5 DPU)<br>
+  • <strong>Lambda</strong>: Negligible<br><br>
+  <strong>Estimated lab cost: ~$8-12</strong> (includes Redshift query time + individual Glue test runs)<br>
+  ⚡ <strong>Do NOT teardown after this session — you need the infrastructure for Session 1.</strong>
+</div>
+
+<div class="banner-purple">
+  🏆 <strong>What you're doing:</strong> You are a data engineer building the entire ETL pipeline from scratch. The data modelers gave you the logical DDL. The DBAs gave you a running Redshift cluster. Now YOU write the code, decide the physical optimizations, deploy the schema, build each ETL job, write the stored procedures, and manually test every piece until it works. This is the real job.
+</div>
+
+<!-- PART 1: INFRASTRUCTURE SETUP -->
+<div class="section">
+  <h2>Part 1 — Infrastructure Setup (CloudShell)</h2>
+  <p><strong>Estimated time:</strong> ~10 minutes</p>
+
+  <p>Before we develop, we need the foundation running: S3 bucket (with sample data) and Redshift Serverless.</p>
+
+  <h3>Step 1: Upload and unzip project files</h3>
+  <p>Upload <code>Live-Diamond-Glue-Redshift-Project.zip</code> via CloudShell <strong>"Actions &gt; Upload file"</strong>, then run:</p>
+  <div class="code-block">cd ~ && unzip -o Live-Diamond-Glue-Redshift-Project.zip && chmod -R +x ~/Live-Diamond-Glue-Redshift-Project/infrastructure/</div>
+
+  <h3>Step 2: Deploy S3 + Redshift</h3>
+  <div class="code-block">cd ~/Live-Diamond-Glue-Redshift-Project/infrastructure && bash 01-deploy-infrastructure.sh</div>
+
+  <p>This creates:</p>
+  <ul>
+    <li>S3 bucket <code>ent-dw-ticket-sales-{account-id}</code> with sample CSV data copied to <code>bronze/</code></li>
+    <li>Redshift Serverless namespace + workgroup: <code>ent-dw-1</code> (8 RPU)</li>
+    <li>IAM Role: <code>RedshiftServerlessRole</code> for S3 access</li>
+  </ul>
+
+  <div class="info-box">
+    ℹ️ <strong>While Redshift provisions (~3-5 min):</strong> Review Part 2 below — understand the logical DDL you're about to receive from the data modelers.
+  </div>
+</div>
+
+<!-- PART 2: RECEIVE DDL FROM MODELERS -->
+<div class="section">
+  <h2>Part 2 — Receive Logical DDL from Data Modelers</h2>
+  <p><strong>Estimated time:</strong> ~15 minutes (review + apply optimizations)</p>
+
+  <p>The data modelers hand you the following logical DDL. Notice: <strong>no distribution keys, no sort keys, no compression</strong> — just the logical structure. That's YOUR job to add.</p>
+
+  <h3>What the modelers gave us — Staging Tables</h3>
+  <div class="code-block">-- STAGING: Landing zone for S3 COPY operations (truncate-reload pattern)
+CREATE SCHEMA IF NOT EXISTS stage;
+
+CREATE TABLE stage.users (
+    userid INTEGER,
+    username VARCHAR(8),
+    firstname VARCHAR(30),
+    lastname VARCHAR(30),
+    city VARCHAR(30),
+    state CHAR(2),
+    email VARCHAR(100),
+    phone CHAR(14),
+    likesports BOOLEAN,
+    liketheatre BOOLEAN,
+    likeconcerts BOOLEAN,
+    likejazz BOOLEAN,
+    likeclassical BOOLEAN,
+    likeopera BOOLEAN,
+    likerock BOOLEAN,
+    likevegas BOOLEAN,
+    likebroadway BOOLEAN,
+    likemusicals BOOLEAN,
+    created_date DATE,
+    process_date DATE
+);
+
+CREATE TABLE stage.venue (
+    venueid SMALLINT,
+    venuename VARCHAR(100),
+    venuecity VARCHAR(30),
+    venuestate CHAR(2),
+    venueseats INTEGER,
+    process_date DATE
+);
+
+CREATE TABLE stage.category (
+    catid SMALLINT,
+    catgroup VARCHAR(10),
+    catname VARCHAR(10),
+    catdesc VARCHAR(50),
+    process_date DATE
+);
+
+CREATE TABLE stage.event (
+    eventid INTEGER,
+    venueid SMALLINT,
+    catid SMALLINT,
+    dateid SMALLINT,
+    eventname VARCHAR(200),
+    starttime TIMESTAMP,
+    process_date DATE
+);
+
+CREATE TABLE stage.sales (
+    salesid INTEGER,
+    listid INTEGER,
+    sellerid INTEGER,
+    buyerid INTEGER,
+    eventid INTEGER,
+    dateid SMALLINT,
+    qtysold SMALLINT,
+    pricepaid DECIMAL(8,2),
+    commission DECIMAL(8,2),
+    saletime TIMESTAMP,
+    process_date DATE
+);
+
+CREATE TABLE stage.listing (
+    listid INTEGER,
+    sellerid INTEGER,
+    eventid INTEGER,
+    dateid SMALLINT,
+    numtickets SMALLINT,
+    priceperticket DECIMAL(8,2),
+    totalprice DECIMAL(8,2),
+    listtime TIMESTAMP,
+    process_date DATE
+);</div>
+
+  <h3>What the modelers gave us — Dimension Tables</h3>
+  <div class="code-block">CREATE SCHEMA IF NOT EXISTS dim;
+
+-- dim.users: SCD Type 2 (tracks historical changes)
+CREATE TABLE dim.users (
+    user_key BIGINT IDENTITY(1,1) PRIMARY KEY,
+    userid INTEGER NOT NULL,
+    username VARCHAR(8),
+    firstname VARCHAR(30),
+    lastname VARCHAR(30),
+    city VARCHAR(30),
+    state CHAR(2),
+    email VARCHAR(100),
+    phone CHAR(14),
+    likesports BOOLEAN,
+    liketheatre BOOLEAN,
+    likeconcerts BOOLEAN,
+    likejazz BOOLEAN,
+    likeclassical BOOLEAN,
+    likeopera BOOLEAN,
+    likerock BOOLEAN,
+    likevegas BOOLEAN,
+    likebroadway BOOLEAN,
+    likemusicals BOOLEAN,
+    created_date DATE,
+    effective_date DATE NOT NULL,
+    expiry_date DATE,
+    is_current BOOLEAN DEFAULT TRUE,
+    created_ts TIMESTAMP DEFAULT GETDATE(),
+    updated_ts TIMESTAMP DEFAULT GETDATE()
+);
+
+-- dim.event: Denormalized (venue + category attributes flattened)
+CREATE TABLE dim.event (
+    event_key BIGINT IDENTITY(1,1) PRIMARY KEY,
+    eventid INTEGER NOT NULL,
+    eventname VARCHAR(200),
+    starttime TIMESTAMP,
+    venue_source_id SMALLINT,
+    venuename VARCHAR(100),
+    venuecity VARCHAR(30),
+    venuestate CHAR(2),
+    venueseats INTEGER,
+    category_source_id SMALLINT,
+    catgroup VARCHAR(10),
+    catname VARCHAR(10),
+    catdesc VARCHAR(50),
+    effective_date DATE NOT NULL,
+    expiry_date DATE,
+    is_current BOOLEAN DEFAULT TRUE,
+    created_ts TIMESTAMP DEFAULT GETDATE(),
+    updated_ts TIMESTAMP DEFAULT GETDATE()
+);
+
+-- dim.date: Pre-populated calendar dimension
+CREATE TABLE dim.date (
+    dateid SMALLINT PRIMARY KEY,
+    caldate DATE NOT NULL,
+    day_name VARCHAR(9),
+    day_of_week SMALLINT,
+    day_of_month SMALLINT,
+    day_of_year SMALLINT,
+    week_of_year SMALLINT,
+    month_name VARCHAR(9),
+    month_num SMALLINT,
+    quarter SMALLINT,
+    year SMALLINT,
+    is_weekend BOOLEAN,
+    is_holiday BOOLEAN
+);</div>
+
+  <h3>What the modelers gave us — Fact Tables</h3>
+  <div class="code-block">CREATE SCHEMA IF NOT EXISTS fact;
+
+-- fact.sales: Grain = one sale transaction
+CREATE TABLE fact.sales (
+    salesid INTEGER PRIMARY KEY,
+    listid INTEGER,
+    seller_key BIGINT,
+    buyer_key BIGINT,
+    event_key BIGINT,
+    dateid SMALLINT,
+    qtysold SMALLINT,
+    pricepaid DECIMAL(8,2),
+    commission DECIMAL(8,2),
+    saletime TIMESTAMP,
+    created_ts TIMESTAMP DEFAULT GETDATE()
+);
+
+-- fact.listing: Grain = one ticket listing
+CREATE TABLE fact.listing (
+    listid INTEGER PRIMARY KEY,
+    seller_key BIGINT,
+    event_key BIGINT,
+    dateid SMALLINT,
+    numtickets SMALLINT,
+    priceperticket DECIMAL(8,2),
+    totalprice DECIMAL(8,2),
+    listtime TIMESTAMP,
+    created_ts TIMESTAMP DEFAULT GETDATE()
+);</div>
+
+  <div class="warning-box">
+    🎯 <strong>Your job now:</strong> Apply DISTKEY, SORTKEY, and DISTSTYLE to every table above. Think about: What columns will be joined most frequently? What columns appear in WHERE clauses? Which tables are small enough to replicate everywhere?
+  </div>
+</div>
+
+<!-- PART 3: APPLY PHYSICAL OPTIMIZATIONS -->
+<div class="section">
+  <h2>Part 3 — Apply Physical Optimizations (Your Data Engineering Contribution)</h2>
+  <p><strong>Estimated time:</strong> ~10 minutes</p>
+
+  <p>Here's how we think through each decision:</p>
+
+  <h3>Distribution Key Decisions</h3>
+  <table class="resource-table">
+    <thead><tr><th>Table</th><th>DISTKEY / DISTSTYLE</th><th>Reasoning</th></tr></thead>
+    <tbody>
+      <tr><td>stage.users</td><td><code>DISTKEY(userid)</code></td><td>Will join with dim.users on userid during SCD comparison</td></tr>
+      <tr><td>stage.event</td><td><code>DISTKEY(eventid)</code></td><td>Will join with dim.event on eventid</td></tr>
+      <tr><td>stage.sales</td><td><code>DISTKEY(eventid)</code></td><td>Most frequent join is against dim.event</td></tr>
+      <tr><td>stage.listing</td><td><code>DISTKEY(eventid)</code></td><td>Same reasoning as sales — event is the main join</td></tr>
+      <tr><td>stage.venue</td><td><code>DISTKEY(venueid)</code></td><td>Small table but joins on venueid for event denormalization</td></tr>
+      <tr><td>stage.category</td><td><code>DISTSTYLE ALL</code></td><td>11 rows — replicate everywhere, never shuffle</td></tr>
+      <tr><td>dim.users</td><td><code>DISTKEY(userid)</code></td><td>Fact tables join on userid (via surrogate key lookup)</td></tr>
+      <tr><td>dim.event</td><td><code>DISTKEY(eventid)</code></td><td>Co-located with fact.sales and fact.listing for join performance</td></tr>
+      <tr><td>dim.date</td><td><code>DISTSTYLE ALL</code></td><td>Small dimension (~15K rows) — replicate on every slice</td></tr>
+      <tr><td>fact.sales</td><td><code>DISTKEY(event_key)</code></td><td>Most queries join on event — co-locate with dim.event</td></tr>
+      <tr><td>fact.listing</td><td><code>DISTKEY(event_key)</code></td><td>Same as fact.sales</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Sort Key Decisions</h3>
+  <table class="resource-table">
+    <thead><tr><th>Table</th><th>SORTKEY</th><th>Reasoning</th></tr></thead>
+    <tbody>
+      <tr><td>stage.users</td><td><code>SORTKEY(userid)</code></td><td>Lookup by userid during SCD comparison</td></tr>
+      <tr><td>stage.event</td><td><code>SORTKEY(eventid)</code></td><td>Lookup by eventid during SCD comparison</td></tr>
+      <tr><td>stage.sales</td><td><code>SORTKEY(saletime)</code></td><td>Time-based range scans for incremental detection</td></tr>
+      <tr><td>stage.listing</td><td><code>SORTKEY(listtime)</code></td><td>Time-based range scans</td></tr>
+      <tr><td>dim.users</td><td><code>SORTKEY(userid, effective_date)</code></td><td>Compound: find user fast, then find the version by date (SCD lookups)</td></tr>
+      <tr><td>dim.event</td><td><code>SORTKEY(eventid, effective_date)</code></td><td>Same pattern — event + version lookup</td></tr>
+      <tr><td>fact.sales</td><td><code>SORTKEY(saletime)</code></td><td>Analytics queries filter by time range (WHERE saletime BETWEEN ...)</td></tr>
+      <tr><td>fact.listing</td><td><code>SORTKEY(listtime)</code></td><td>Same — time-based analytics</td></tr>
+    </tbody>
+  </table>
+
+  <div class="success-box">
+    ✅ <strong>Now add these optimizations to the DDL.</strong> The complete script with all physical optimizations applied is at: <code>infrastructure/sql/tickit_star_schema_complete.sql</code>. Review it, understand each decision, then deploy.
+  </div>
+</div>
+
+<!-- PART 4: DEPLOY SCHEMA (DBA STEP) -->
+<div class="section">
+  <h2>Part 4 — Deploy Schema to Redshift (Simulating the DBA)</h2>
+  <p><strong>Estimated time:</strong> ~2 minutes</p>
+
+  <p>In production, you'd hand the finalized DDL to the DBA team via a PR or a deployment ticket. They run it against the production cluster. Here, we simulate that step.</p>
+
+  <h3>Run the database deployment script</h3>
+  <div class="code-block">cd ~/Live-Diamond-Glue-Redshift-Project/infrastructure && bash 02-deploy-database-ddl-only.sh</div>
+
+  <p>This executes <code>sql/tickit_ddl_only.sql</code> against your Redshift workgroup, creating:</p>
+  <ul>
+    <li>3 schemas: <code>stage</code>, <code>dim</code>, <code>fact</code></li>
+    <li>6 staging tables</li>
+    <li>3 dimension tables (including pre-populated dim.date)</li>
+    <li>2 fact tables</li>
+    <li>IAM user with schema-level grants</li>
+  </ul>
+
+  <div class="info-box">
+    ℹ️ <strong>Note:</strong> This script deploys tables only — NOT stored procedures. You will write the stored procedures yourself in Part 8 using Redshift Query Editor v2. This is intentional — stored procedure logic (SCD Type 2, fact loading) is core data engineering work you must understand and build.
+  </div>
+
+  <h3>Verify in Redshift Query Editor v2</h3>
+  <p>Open <strong>Redshift Console → Query Editor v2</strong> → connect to <code>ent-dw-1</code>, database <code>dev</code>, user <code>admin</code>, password <code>TempPass123!</code></p>
+  <div class="code-block">-- Verify schemas exist
+SELECT schema_name FROM information_schema.schemata 
+WHERE schema_name IN ('stage', 'dim', 'fact');
+
+-- Verify tables created
+SELECT schemaname, tablename 
+FROM pg_tables 
+WHERE schemaname IN ('stage', 'dim', 'fact')
+ORDER BY schemaname, tablename;
+
+-- Verify date dimension is populated
+SELECT COUNT(*) as total_dates, MIN(caldate) as earliest, MAX(caldate) as latest 
+FROM dim.date;</div>
+
+  <div class="info-box">
+    ℹ️ <strong>In production:</strong> You'd never have direct access to run DDL on production Redshift. The DBA runs it, confirms success, and tells you "schemas are ready." You'd only have read/write access to the tables via IAM roles, not DDL privileges.
+  </div>
+</div>
+
+<!-- PART 5: WRITE ETL SCRIPTS -->
+<div class="section">
+  <h2>Part 5 — Write the ETL Scripts (Bronze → Silver)</h2>
+  <p><strong>Estimated time:</strong> ~30 minutes</p>
+
+  <p>Now the core data engineering work begins. Write 6 ETL scripts — each one reads a CSV from Bronze, cleans/transforms it, and writes Parquet to Silver.</p>
+
+  <div class="success-box">
+    ✅ <strong>How to approach this (3 options):</strong>
+    <ol>
+      <li><strong>Write it yourself</strong> — open <code>ETL_Mapping_Spec.xlsx</code> (in <code>lab-instructions/</code>), read the column-level mapping for each processor, and write the code based on the transformation rules.</li>
+      <li><strong>Use Kiro</strong> — if stuck, go to the "Kiro Prompts" tab in the same Excel file. Copy-paste the prompt for the processor you're building.</li>
+      <li><strong>Last resort (backup code)</strong> — the working code already exists in <code>infrastructure/glue-scripts/</code> and <code>infrastructure/lambda/</code>. Use it if you're blocked, but understand every line before moving on.</li>
+    </ol>
+  </div>
+
+  <div class="info-box">
+    ℹ️ <strong>The mapping spec defines:</strong> source column → target column, source type → target type, the exact transformation rule (strip, cast, uppercase, etc.), and null handling (drop row vs coerce). This is what you'd receive from a senior engineer or tech lead in a real project.
+  </div>
+
+  <h3>What you need to produce:</h3>
+  <table class="resource-table">
+    <thead><tr><th>Script</th><th>Technology</th><th>Why This Choice</th></tr></thead>
+    <tbody>
+      <tr><td><code>tickit_category_lambda.py</code></td><td>Lambda (Python, pandas)</td><td>11 rows, 487B — serverless, sub-second, costs ~$0. No infrastructure to manage.</td></tr>
+      <tr><td><code>tickit_venue_lambda.py</code></td><td>Lambda (Python, pandas)</td><td>202 rows, 9.1KB — same reasoning. Tiny reference data doesn't need Glue overhead.</td></tr>
+      <tr><td><code>tickit_users_shell.py</code></td><td>Glue Python Shell (1 DPU)</td><td>~49K-2M rows, 282MB — Pandas handles millions of rows fine with 4GB memory. No Spark cold-start overhead.</td></tr>
+      <tr><td><code>tickit_event_shell.py</code></td><td>Glue Python Shell (1/16 DPU)</td><td>~8K-3M rows, 176MB — datetime parsing + FK IDs. Pandas is sufficient, cheaper than Spark.</td></tr>
+      <tr><td><code>tickit_sales_etl.py</code></td><td>Glue Spark (5 workers, G.1X)</td><td>~172K-22.5M rows, 1.8GB — needs distributed processing. Single-node Pandas would OOM on spike days.</td></tr>
+      <tr><td><code>tickit_listing_etl.py</code></td><td>Glue Spark (5 workers, G.1X)</td><td>~192K-25M rows, 1.7GB — same reasoning. Spark distributes across workers for horizontal scale.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Open <code>ETL_Mapping_Spec.xlsx</code> and write your code. For Lambda scripts, you'll paste the code directly in the Lambda console editor. For Glue scripts, you'll write them in the Glue console script editor.</p>
+</div>
+
+<!-- PART 6: CREATE LAMBDA AND GLUE JOBS VIA CONSOLE -->
+<div class="section">
+  <h2>Part 6 — Create Lambda Functions &amp; Glue Jobs (AWS Console)</h2>
+  <p><strong>Estimated time:</strong> ~25 minutes</p>
+
+  <div class="info-box">
+    ℹ️ <strong>Why console, not CLI?</strong> In real development, you create and test jobs through the console first. CLI/CloudFormation deployment is for production automation (CI/CD) — not for the first time you're building something. You need to see what you're configuring.
+  </div>
+
+  <h3>6A: Create Lambda — Category Processor</h3>
+  <div class="info-box">
+    ℹ️ <strong>IAM Roles:</strong> The necessary roles (<code>TickitLambdaRole</code> and <code>TickitGlueRole</code>) were already created during infrastructure setup in Part 1. You'll select them when configuring each job.
+  </div>
+  <ol>
+    <li>Go to <strong>Lambda Console → Create function</strong></li>
+    <li>Choose <strong>Author from scratch</strong></li>
+    <li>Function name: <code>tickit-category-processor</code></li>
+    <li>Runtime: <strong>Python 3.9</strong></li>
+    <li>Execution role: <strong>Use an existing role</strong> → select <code>TickitLambdaRole</code></li>
+    <li>Click <strong>Create function</strong></li>
+    <li>In the code editor: <strong>delete the default code</strong> and paste your <code>tickit_category_lambda.py</code></li>
+    <li>Click <strong>Deploy</strong></li>
+    <li>Go to <strong>Configuration → General configuration → Edit</strong>:
+      <table class="resource-table">
+        <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Memory</td><td><strong>512 MB</strong></td></tr>
+          <tr><td>Timeout</td><td><strong>5 min</strong></td></tr>
+        </tbody>
+      </table>
+    </li>
+    <li>Go to <strong>Configuration → Layers → Add a layer</strong>:
+      <ul>
+        <li>Choose <strong>AWS layers</strong></li>
+        <li>Select: <code>AWSSDKPandas-Python39</code></li>
+        <li>Version: latest</li>
+      </ul>
+    </li>
+  </ol>
+
+  <div class="warning-box">
+    ⚠️ <strong>The pandas layer is required.</strong> Without it, <code>import pandas</code> will fail. This layer provides pandas + pyarrow (for Parquet writing) in the Lambda runtime.
+  </div>
+
+  <h3>6C: Create Lambda — Venue Processor</h3>
+  <p>Same steps as 6A:</p>
+  <table class="resource-table">
+    <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Function name</td><td><code>tickit-venue-processor</code></td></tr>
+      <tr><td>Runtime</td><td>Python 3.9</td></tr>
+      <tr><td>Role</td><td><code>TickitLambdaRole</code> (same as category)</td></tr>
+      <tr><td>Memory</td><td>512 MB</td></tr>
+      <tr><td>Timeout</td><td>5 min</td></tr>
+      <tr><td>Layer</td><td><code>AWSSDKPandas-Python39</code></td></tr>
+      <tr><td>Code</td><td>Paste your <code>tickit_venue_lambda.py</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>6D: Create Glue Job — Users (Python Shell)</h3>
+  <ol>
+    <li>Go to <strong>AWS Glue Console → ETL Jobs → Create job</strong></li>
+    <li>Choose <strong>Script editor</strong> → Engine: <strong>Python Shell</strong></li>
+    <li>In the script editor: <strong>paste your <code>tickit_users_shell.py</code> code</strong></li>
+    <li>Go to <strong>Job details</strong> tab and configure:
+      <table class="resource-table">
+        <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Name</td><td><code>tickit-users-shell</code></td></tr>
+          <tr><td>IAM Role</td><td><code>TickitGlueRole</code></td></tr>
+          <tr><td>Type</td><td>Python Shell</td></tr>
+          <tr><td>Python version</td><td>3.9</td></tr>
+          <tr><td>Maximum capacity (DPU)</td><td><strong>1</strong></td></tr>
+          <tr><td>Job parameters</td><td>Key: <code>--DATA_BUCKET</code> Value: <code>ent-dw-ticket-sales-{account-id}</code></td></tr>
+          <tr><td>Additional python modules</td><td><code>pandas==1.5.3</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+    <li>Click <strong>Save</strong></li>
+  </ol>
+
+  <h3>6E: Create Glue Job — Events (Python Shell)</h3>
+  <p>Same steps as 6E:</p>
+  <ol>
+    <li>Glue Console → Create job → Script editor → Python Shell</li>
+    <li>Paste your <code>tickit_event_shell.py</code> code in the editor</li>
+    <li>Configure Job details:</li>
+  </ol>
+  <table class="resource-table">
+    <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Name</td><td><code>tickit-events-shell</code></td></tr>
+      <tr><td>Type</td><td>Python Shell</td></tr>
+      <tr><td>Maximum capacity (DPU)</td><td><strong>0.0625</strong> (1/16 — event data is small)</td></tr>
+      <tr><td>Job parameters</td><td><code>--DATA_BUCKET</code> = <code>ent-dw-ticket-sales-{account-id}</code></td></tr>
+      <tr><td>Additional python modules</td><td><code>pandas==1.5.3</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>6F: Create Glue Job — Sales (Spark)</h3>
+  <ol>
+    <li><strong>AWS Glue Console → ETL Jobs → Create job</strong></li>
+    <li>Choose <strong>Script editor</strong> → Engine: <strong>Spark</strong></li>
+    <li>Paste your <code>tickit_sales_etl.py</code> code in the editor</li>
+    <li>Configure in <strong>Job details</strong>:
+      <table class="resource-table">
+        <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Name</td><td><code>tickit-sales-spark</code></td></tr>
+          <tr><td>IAM Role</td><td><code>TickitGlueRole</code></td></tr>
+          <tr><td>Type</td><td>Spark</td></tr>
+          <tr><td>Glue version</td><td>4.0</td></tr>
+          <tr><td>Worker type</td><td><strong>G.1X</strong></td></tr>
+          <tr><td>Number of workers</td><td><strong>5</strong></td></tr>
+          <tr><td>Job parameters</td><td><code>--DATA_BUCKET</code> = <code>ent-dw-ticket-sales-{account-id}</code></td></tr>
+        </tbody>
+      </table>
+    </li>
+    <li>Click <strong>Save</strong></li>
+  </ol>
+
+  <h3>6G: Create Glue Job — Listings (Spark)</h3>
+  <p>Same steps as 6F:</p>
+  <ol>
+    <li>Glue Console → Create job → Script editor → Spark</li>
+    <li>Paste your <code>tickit_listing_etl.py</code> code</li>
+    <li>Configure:</li>
+  </ol>
+  <table class="resource-table">
+    <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Name</td><td><code>tickit-listings-spark</code></td></tr>
+      <tr><td>Worker type</td><td>G.1X</td></tr>
+      <tr><td>Number of workers</td><td>5</td></tr>
+      <tr><td>Job parameters</td><td><code>--DATA_BUCKET</code> = <code>ent-dw-ticket-sales-{account-id}</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="success-box">
+    ✅ <strong>Checkpoint:</strong> You should now have 2 Lambda functions and 4 Glue jobs created. Verify in the respective consoles before moving to testing.
+  </div>
+</div>
+
+<!-- PART 7: MANUALLY TEST EACH JOB -->
+<div class="section">
+  <h2>Part 7 — Manually Test Each ETL Job</h2>
+  <p><strong>Estimated time:</strong> ~20 minutes</p>
+
+  <h3>7A: Test Lambda — Category Processor</h3>
+  <ol>
+    <li>Go to <strong>Lambda Console → tickit-category-processor</strong></li>
+    <li>Click <strong>Test</strong> tab</li>
+    <li>Create a test event with empty JSON: <code>{}</code></li>
+    <li>Click <strong>Test</strong></li>
+    <li>Check the response: should return <code>statusCode: 200</code> with record count</li>
+  </ol>
+  <p><strong>Verify in S3:</strong> Navigate to <code>s3://bucket/silver/category/</code> — you should see <code>category.parquet</code></p>
+
+  <h3>7B: Test Lambda — Venue Processor</h3>
+  <ol>
+    <li>Lambda Console → <code>tickit-venue-processor</code> → Test tab</li>
+    <li>Test event: <code>{}</code></li>
+    <li>Click <strong>Test</strong> → expect <code>statusCode: 200</code></li>
+  </ol>
+  <p><strong>Verify in S3:</strong> <code>silver/venue/venue.parquet</code> should exist</p>
+
+  <h3>7C: Test Glue — Users Shell</h3>
+  <ol>
+    <li>Go to <strong>Glue Console → ETL Jobs → tickit-users-shell</strong></li>
+    <li>Click <strong>Run</strong></li>
+    <li>Go to <strong>Runs</strong> tab → watch status change: STARTING → RUNNING → SUCCEEDED</li>
+    <li>Expected runtime: ~2-3 minutes</li>
+  </ol>
+  <p><strong>Verify in S3:</strong> <code>silver/users/users.parquet</code> should exist</p>
+
+  <div class="warning-box">
+    ⚠️ <strong>If it fails:</strong> Click the failed run → check <strong>Error logs</strong> and <strong>Output logs</strong> in CloudWatch. Common issues: wrong bucket name in --DATA_BUCKET, missing pandas module, wrong script path in S3.
+  </div>
+
+  <h3>7D: Test Glue — Events Shell</h3>
+  <ol>
+    <li>Glue Console → <code>tickit-events-shell</code> → <strong>Run</strong></li>
+    <li>Watch status → SUCCEEDED</li>
+  </ol>
+  <p><strong>Verify in S3:</strong> <code>silver/event/event.parquet</code></p>
+
+  <h3>7E: Test Glue — Sales Spark</h3>
+  <ol>
+    <li>Glue Console → <code>tickit-sales-spark</code> → <strong>Run</strong></li>
+    <li>Expected runtime: ~3-5 minutes (Spark has cold start overhead)</li>
+    <li>Watch status → SUCCEEDED</li>
+  </ol>
+  <p><strong>Verify in S3:</strong> <code>silver/sales/</code> should contain multiple <code>part-*.parquet</code> files (Spark writes partitioned output)</p>
+
+  <h3>7F: Test Glue — Listings Spark</h3>
+  <ol>
+    <li>Glue Console → <code>tickit-listings-spark</code> → <strong>Run</strong></li>
+    <li>Watch status → SUCCEEDED</li>
+  </ol>
+  <p><strong>Verify in S3:</strong> <code>silver/listing/</code> should contain <code>part-*.parquet</code> files</p>
+
+  <h3>7G: Final verification — all Silver outputs</h3>
+  <p>In S3 Console, navigate to your bucket and confirm all 6 Silver folders have data:</p>
+  <table class="resource-table">
+    <thead><tr><th>S3 Path</th><th>Expected</th></tr></thead>
+    <tbody>
+      <tr><td><code>silver/category/category.parquet</code></td><td>Single file (~1 KB)</td></tr>
+      <tr><td><code>silver/venue/venue.parquet</code></td><td>Single file (~5 KB)</td></tr>
+      <tr><td><code>silver/users/users.parquet</code></td><td>Single file (~2-5 MB)</td></tr>
+      <tr><td><code>silver/event/event.parquet</code></td><td>Single file (~200 KB)</td></tr>
+      <tr><td><code>silver/sales/part-*.parquet</code></td><td>Multiple part files (~5-10 MB total)</td></tr>
+      <tr><td><code>silver/listing/part-*.parquet</code></td><td>Multiple part files (~5-10 MB total)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="success-box">
+    ✅ <strong>All 6 Silver outputs present?</strong> Your ETL layer is working. Every processor successfully reads CSV from Bronze, applies transformations, and writes clean Parquet to Silver. Now we move to the Redshift stored procedures.
+  </div>
+</div>
+
+<!-- PART 8: WRITE STORED PROCEDURES -->
+<div class="section">
+  <h2>Part 8 — Write Stored Procedures (Redshift Query Editor)</h2>
+  <p><strong>Estimated time:</strong> ~25 minutes</p>
+
+  <p>Now write the 3 stored procedures that move data from Silver → Stage → Dimensions → Facts. You'll create these directly in <strong>Redshift Query Editor v2</strong>.</p>
+
+  <div class="success-box">
+    ✅ <strong>Same 3-tier approach:</strong>
+    <ol>
+      <li><strong>Write it yourself</strong> — use the requirements below to write each procedure</li>
+      <li><strong>Use Kiro</strong> — prompts provided below for each procedure</li>
+      <li><strong>Last resort (backup code)</strong> — working SQL files at <code>infrastructure/sql/backup-stored-procs/</code></li>
+    </ol>
+  </div>
+
+  <h3>8A: sp_load_staging — Requirements</h3>
+  <table class="resource-table">
+    <thead><tr><th>Aspect</th><th>Specification</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Purpose</strong></td><td>Truncate all 6 staging tables, then COPY Parquet from S3 Silver into each</td></tr>
+      <tr><td><strong>Parameters</strong></td><td><code>bucket_name VARCHAR(100)</code>, <code>role_arn VARCHAR(200)</code></td></tr>
+      <tr><td><strong>Pattern</strong></td><td>Truncate-reload (staging always holds tonight's batch only)</td></tr>
+      <tr><td><strong>COPY format</strong></td><td><code>FORMAT AS PARQUET</code></td></tr>
+      <tr><td><strong>S3 paths</strong></td><td><code>s3://{bucket}/silver/users/</code>, <code>silver/venue/</code>, etc.</td></tr>
+      <tr><td><strong>IAM_ROLE</strong></td><td>Pass the role_arn parameter to each COPY command</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-box">
+    ℹ️ <strong>Kiro Prompt:</strong> "Write a Redshift stored procedure called sp_load_staging that takes bucket_name (VARCHAR 100) and role_arn (VARCHAR 200) as parameters. It should truncate all 6 staging tables (stage.users, stage.venue, stage.category, stage.event, stage.sales, stage.listing) and then COPY Parquet data from S3 silver layer into each using dynamic SQL with EXECUTE. Use FORMAT AS PARQUET and IAM_ROLE clause. Language: plpgsql."
+  </div>
+
+  <h3>8B: sp_load_dimensions — Requirements</h3>
+  <table class="resource-table">
+    <thead><tr><th>Aspect</th><th>Specification</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Purpose</strong></td><td>Load dim.users and dim.event using SCD Type 2 pattern</td></tr>
+      <tr><td><strong>Parameters</strong></td><td>None</td></tr>
+      <tr><td><strong>SCD Pattern</strong></td><td>Step 1: Expire changed records (UPDATE is_current=FALSE, expiry_date=yesterday). Step 2: Insert new versions (INSERT with effective_date=today, expiry_date=9999-12-31)</td></tr>
+      <tr><td><strong>Change detection (users)</strong></td><td>Compare: username, firstname, lastname, city, state, email, phone</td></tr>
+      <tr><td><strong>Change detection (events)</strong></td><td>Compare: eventname, starttime, venuename, venuecity, venuestate, venueseats, catgroup, catname, catdesc</td></tr>
+      <tr><td><strong>Event denormalization</strong></td><td>JOIN stage.event → stage.venue (on venueid) → stage.category (on catid) to flatten venue + category attributes into dim.event</td></tr>
+      <tr><td><strong>New record detection</strong></td><td>LEFT JOIN dim WHERE d.is_current = TRUE → WHERE d.userid IS NULL (new) OR attributes differ (changed)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-box">
+    ℹ️ <strong>Kiro Prompt:</strong> "Write a Redshift stored procedure called sp_load_dimensions (no parameters) that implements SCD Type 2 for dim.users and dim.event. For each dimension: Step 1 — UPDATE existing current records to set is_current=FALSE, expiry_date=CURRENT_DATE-1, updated_ts=GETDATE() where the staging record has different attribute values. Step 2 — INSERT new records (both brand new and changed) with effective_date=CURRENT_DATE, expiry_date='9999-12-31', is_current=TRUE. For dim.users compare username/firstname/lastname/city/state/email/phone. For dim.event, JOIN stage.event with stage.venue and stage.category to denormalize venue and category attributes into the dimension. Compare eventname/starttime and all venue/category attributes. Language: plpgsql."
+  </div>
+
+  <h3>8C: sp_load_facts — Requirements</h3>
+  <table class="resource-table">
+    <thead><tr><th>Aspect</th><th>Specification</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Purpose</strong></td><td>Load fact.sales and fact.listing with surrogate key lookups</td></tr>
+      <tr><td><strong>Parameters</strong></td><td>None</td></tr>
+      <tr><td><strong>Key lookup</strong></td><td>JOIN staging → dim.users (is_current=TRUE) to get user_key, JOIN → dim.event (is_current=TRUE) to get event_key</td></tr>
+      <tr><td><strong>Role-playing dim</strong></td><td>fact.sales needs both seller_key and buyer_key — two separate joins to dim.users</td></tr>
+      <tr><td><strong>Idempotent</strong></td><td>LEFT JOIN fact table on PK → WHERE f.salesid IS NULL (only insert if not already loaded)</td></tr>
+      <tr><td><strong>Pattern</strong></td><td>Append-only — never update or delete fact records</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-box">
+    ℹ️ <strong>Kiro Prompt:</strong> "Write a Redshift stored procedure called sp_load_facts (no parameters) that loads fact.sales and fact.listing. For fact.sales: INSERT from stage.sales, joining dim.users twice (once for sellerid→seller_key, once for buyerid→buyer_key, both with is_current=TRUE) and dim.event (eventid→event_key, is_current=TRUE). Use LEFT JOIN to fact.sales on salesid and WHERE f.salesid IS NULL to make it idempotent. Same pattern for fact.listing: join dim.users for sellerid→seller_key and dim.event for event_key. Language: plpgsql."
+  </div>
+
+  <h3>Create the procedures in Redshift</h3>
+  <p>Open <strong>Redshift Query Editor v2</strong>, connect to <code>ent-dw-1</code> / <code>dev</code>, and run each CREATE OR REPLACE PROCEDURE statement. Verify each one creates successfully (no errors).</p>
+
+  <div class="warning-box">
+    🎯 <strong>Key Pattern to understand:</strong> The fact table joins on <code>is_current = TRUE</code> to get the CURRENT surrogate key. If a user later changes city, the old sale still references the old surrogate key — this is the power of SCD Type 2.
+  </div>
+</div>
+
+<!-- PART 9: TEST STORED PROCEDURES -->
+<div class="section">
+  <h2>Part 9 — Manually Test Stored Procedures</h2>
+  <p><strong>Estimated time:</strong> ~15 minutes</p>
+
+  <p>Now test each procedure individually in Redshift Query Editor v2. This is how you'd validate in a real project before handing off to orchestration.</p>
+
+  <h3>9A: Test sp_load_staging</h3>
+  <div class="code-block">-- Get your bucket name and role ARN
+-- Bucket: ent-dw-ticket-sales-{account-id}
+-- Role: arn:aws:iam::{account-id}:role/RedshiftServerlessRole
+
+CALL sp_load_staging(
+    'ent-dw-ticket-sales-XXXXXXXXXXXX',
+    'arn:aws:iam::XXXXXXXXXXXX:role/RedshiftServerlessRole'
+);
+
+-- Verify staging loaded
+SELECT 'stage.users' as tbl, COUNT(*) FROM stage.users
+UNION ALL SELECT 'stage.venue', COUNT(*) FROM stage.venue
+UNION ALL SELECT 'stage.category', COUNT(*) FROM stage.category
+UNION ALL SELECT 'stage.event', COUNT(*) FROM stage.event
+UNION ALL SELECT 'stage.sales', COUNT(*) FROM stage.sales
+UNION ALL SELECT 'stage.listing', COUNT(*) FROM stage.listing;</div>
+
+  <h3>9B: Test sp_load_dimensions</h3>
+  <div class="code-block">CALL sp_load_dimensions();
+
+-- Verify dimensions loaded
+SELECT 'dim.users' as tbl, COUNT(*) as total, 
+       COUNT(CASE WHEN is_current THEN 1 END) as current_records
+FROM dim.users
+UNION ALL 
+SELECT 'dim.event', COUNT(*), COUNT(CASE WHEN is_current THEN 1 END)
+FROM dim.event;
+
+-- Check: On first load, total should equal current (no expired records yet)
+
+-- Verify denormalization in dim.event
+SELECT eventid, eventname, venuename, venuecity, catname
+FROM dim.event WHERE is_current = TRUE
+LIMIT 5;</div>
+
+  <h3>9C: Test sp_load_facts</h3>
+  <div class="code-block">CALL sp_load_facts();
+
+-- Verify facts loaded with surrogate keys
+SELECT COUNT(*) as total_sales,
+       COUNT(seller_key) as has_seller,
+       COUNT(buyer_key) as has_buyer,
+       COUNT(event_key) as has_event
+FROM fact.sales;
+-- All counts should match (no NULL surrogate keys)
+
+-- Quick analytical query to prove it all works end-to-end
+SELECT e.catname, e.venuecity,
+       COUNT(s.salesid) as sales, SUM(s.pricepaid) as revenue
+FROM fact.sales s
+JOIN dim.event e ON s.event_key = e.event_key
+WHERE e.is_current = TRUE
+GROUP BY e.catname, e.venuecity
+ORDER BY revenue DESC
+LIMIT 10;</div>
+
+  <div class="success-box">
+    ✅ <strong>If this query returns results:</strong> You've proven the entire pipeline works end-to-end — from CSV in S3 Bronze, through Parquet in Silver, into staging, through SCD Type 2 dimension loading, through surrogate key lookups in fact loading, all the way to a join query returning business analytics. Every piece works.
+  </div>
+</div>
+
+<!-- DO NOT TEARDOWN -->
+<div class="section">
+  <h2>Important: DO NOT Teardown!</h2>
+  <div class="warning-box">
+    ⚠️ <strong>DO NOT run teardown.</strong> All infrastructure must remain running for Session 1 where you'll build the orchestration layer and test SCD Type 2 with incremental data.
+  </div>
+  <div class="info-box">
+    ℹ️ <strong>Cost while idle:</strong> Redshift Serverless does NOT charge when no queries are active. Glue jobs only charge during execution. S3 storage is negligible. Safe to leave running between sessions.
+  </div>
+</div>
+
+<!-- WHAT'S NEXT -->
+<div class="whats-next">
+  <h2>What's Next — Session 2: Orchestrate &amp; Validate</h2>
+  <ul>
+    <li><strong>Build Step Functions</strong> — wire all 6 ETL jobs + 3 stored procedures into one automated pipeline</li>
+    <li><strong>Build S3 event trigger</strong> — .done file upload kicks off everything automatically</li>
+    <li><strong>Run the full pipeline</strong> — one trigger, entire flow executes end-to-end</li>
+    <li><strong>Test SCD Type 2</strong> — upload modified user data, trigger pipeline again, prove historical tracking works</li>
+    <li><strong>Run analytics</strong> — validate all 5 business views with real data</li>
+    <li><strong>Teardown everything</strong></li>
+  </ul>
+</div>
+
+<!-- HOMEWORK -->
+<div class="section">
+  <h2>Homework</h2>
+  <p><strong>Required (before Session 2):</strong></p>
+  <ul>
+    <li>Be ready to explain: "Walk me through the SCD Type 2 expire + insert pattern step by step"</li>
+    <li>Be ready to explain: "How does the fact table know which surrogate key to use for a user who has changed?"</li>
+    <li>Be ready to explain: "Why is dim.event denormalized? What joins does it eliminate?"</li>
+  </ul>
+  <p><strong>Optional:</strong></p>
+  <ul>
+    <li>Trace through the <code>sp_load_dimensions</code> logic with a specific example: user #123 moved from Denver to Seattle. What happens to each record?</li>
+  </ul>
+</div>
+
+<div class="footer">
+  <p>&copy; Sachin Chandrashekhar — Data Engineering Hub. All Rights Reserved.</p>
+</div>
+
+</div>
+</body>
+</html>

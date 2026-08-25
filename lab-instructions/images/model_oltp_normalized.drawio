@@ -1,0 +1,77 @@
+<mxfile host="app.diagrams.net" modified="2026-08-12T00:00:00.000Z" agent="drawio-cli" version="31.1.8">
+  <diagram name="OLTP Normalized" id="oltp-normalized">
+    <mxGraphModel dx="1100" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="TICKIT — Logical Model: Normalized OLTP (3NF)" style="text;html=1;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;fontColor=#1f1840;" vertex="1" parent="1">
+          <mxGeometry x="250" y="10" width="500" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="How data lives in the source system — optimized for WRITES, bad for analytical READS" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontStyle=2;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="200" y="35" width="600" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- CATEGORY -->
+        <mxCell id="category" value="&lt;b&gt;CATEGORY&lt;/b&gt;&lt;hr&gt;catid PK&lt;br&gt;catgroup&lt;br&gt;catname&lt;br&gt;catdesc" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#333333;fontSize=10;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="50" y="70" width="150" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- VENUE -->
+        <mxCell id="venue" value="&lt;b&gt;VENUE&lt;/b&gt;&lt;hr&gt;venueid PK&lt;br&gt;venuename&lt;br&gt;venuecity&lt;br&gt;venuestate&lt;br&gt;venueseats" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#333333;fontSize=10;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="50" y="220" width="150" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- EVENT -->
+        <mxCell id="event" value="&lt;b&gt;EVENT&lt;/b&gt;&lt;hr&gt;eventid PK&lt;br&gt;venueid FK&lt;br&gt;catid FK&lt;br&gt;eventname&lt;br&gt;starttime" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#333333;fontSize=10;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="320" y="130" width="150" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- USERS -->
+        <mxCell id="users" value="&lt;b&gt;USERS&lt;/b&gt;&lt;hr&gt;userid PK&lt;br&gt;username UK&lt;br&gt;firstname | lastname&lt;br&gt;city | state&lt;br&gt;email UK | phone&lt;br&gt;like* (10 booleans)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#333333;fontSize=10;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="320" y="380" width="160" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- LISTING -->
+        <mxCell id="listing" value="&lt;b&gt;LISTING&lt;/b&gt;&lt;hr&gt;listid PK&lt;br&gt;sellerid FK → USERS&lt;br&gt;eventid FK → EVENT&lt;br&gt;numtickets&lt;br&gt;priceperticket&lt;br&gt;totalprice&lt;br&gt;listtime" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#333333;fontSize=10;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="620" y="80" width="170" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- SALES -->
+        <mxCell id="sales" value="&lt;b&gt;SALES&lt;/b&gt;&lt;hr&gt;salesid PK&lt;br&gt;listid FK → LISTING&lt;br&gt;sellerid FK → USERS&lt;br&gt;buyerid FK → USERS&lt;br&gt;eventid FK → EVENT&lt;br&gt;qtysold&lt;br&gt;pricepaid&lt;br&gt;commission&lt;br&gt;saletime" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontColor=#333333;fontSize=10;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="620" y="300" width="170" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#9673a6;" edge="1" parent="1" source="category" target="event">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#9673a6;" edge="1" parent="1" source="venue" target="event">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#6c8ebf;" edge="1" parent="1" source="event" target="listing">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#6c8ebf;" edge="1" parent="1" source="event" target="sales">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="seller" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#82b366;fontSize=9;fontStyle=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="users" target="listing">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="seller + buyer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#82b366;fontSize=9;fontStyle=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="users" target="sales">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#d6b656;" edge="1" parent="1" source="listing" target="sales">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Problem callout -->
+        <mxCell id="problem" value="⚠️ &lt;b&gt;Problem for analytics:&lt;/b&gt; &quot;Revenue by venue and category&quot; = JOIN sales → event → venue → category (4 tables!)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#f9a825;fontColor=#5d4e00;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="200" y="560" width="600" height="35" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

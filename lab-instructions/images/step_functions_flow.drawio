@@ -1,0 +1,130 @@
+<mxfile host="app.diagrams.net" modified="2026-08-12T00:00:00.000Z" agent="drawio-cli" version="31.1.8">
+  <diagram name="Step Functions Flow" id="step-functions-flow">
+    <mxGraphModel dx="900" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="Step Function: tickit-etl-pipeline" style="text;html=1;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;fontColor=#1f1840;" vertex="1" parent="1">
+          <mxGeometry x="250" y="10" width="400" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- SF Icon -->
+        <mxCell id="sficon" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.step_functions;strokeColor=none;fillColor=#E7157B;" vertex="1" parent="1">
+          <mxGeometry x="200" y="8" width="35" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- START -->
+        <mxCell id="start" value="START" style="ellipse;whiteSpace=wrap;html=1;fillColor=#1f1840;fontColor=#ffffff;strokeColor=#1f1840;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="390" y="55" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow start to parallel -->
+        <mxCell id="a1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=2;" edge="1" parent="1" source="start" target="parallel">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- PARALLEL BLOCK -->
+        <mxCell id="parallel" value="&lt;b&gt;PARALLEL PROCESSING&lt;/b&gt;&lt;br&gt;(all 6 must succeed)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#333333;fontSize=11;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="120" y="120" width="660" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- Lambda icon -->
+        <mxCell id="licon" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;strokeColor=none;fillColor=#ED7100;" vertex="1" parent="1">
+          <mxGeometry x="155" y="165" width="30" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="lam1" value="&lt;b&gt;Lambda&lt;/b&gt;&lt;br&gt;Category" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="140" y="200" width="100" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="lam2" value="&lt;b&gt;Lambda&lt;/b&gt;&lt;br&gt;Venue" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="250" y="200" width="100" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Glue Shell icon -->
+        <mxCell id="gicon1" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.glue;strokeColor=none;fillColor=#8C4FFF;" vertex="1" parent="1">
+          <mxGeometry x="385" y="165" width="30" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="sh1" value="&lt;b&gt;Python Shell&lt;/b&gt;&lt;br&gt;Users" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="370" y="200" width="110" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="sh2" value="&lt;b&gt;Python Shell&lt;/b&gt;&lt;br&gt;Events" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="490" y="200" width="110" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Glue Spark icon -->
+        <mxCell id="gicon2" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.glue;strokeColor=none;fillColor=#8C4FFF;" vertex="1" parent="1">
+          <mxGeometry x="640" y="165" width="30" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="sp1" value="&lt;b&gt;Spark&lt;/b&gt;&lt;br&gt;Sales" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="620" y="200" width="100" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="sp2" value="&lt;b&gt;Spark&lt;/b&gt;&lt;br&gt;Listings" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="620" y="260" width="100" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow parallel to staging -->
+        <mxCell id="a2" value="all 6 succeed" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=2;fontSize=9;fontStyle=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="parallel" target="staging">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Redshift icon -->
+        <mxCell id="rsicon1" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.redshift;strokeColor=none;fillColor=#8C4FFF;" vertex="1" parent="1">
+          <mxGeometry x="330" y="350" width="30" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- LOAD STAGING -->
+        <mxCell id="staging" value="&lt;b&gt;CALL sp_load_staging()&lt;/b&gt;&lt;br&gt;COPY Parquet → Redshift stage.*" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6d0de;strokeColor=#996185;fontColor=#333333;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="310" y="350" width="280" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow staging to dims -->
+        <mxCell id="a3" value="poll until FINISHED" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=2;fontSize=9;fontStyle=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="staging" target="dims">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- LOAD DIMENSIONS -->
+        <mxCell id="dims" value="&lt;b&gt;CALL sp_load_dimensions()&lt;/b&gt;&lt;br&gt;SCD Type 2: expire old → insert new" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6d0de;strokeColor=#996185;fontColor=#333333;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="310" y="440" width="280" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow dims to facts -->
+        <mxCell id="a4" value="poll until FINISHED" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=2;fontSize=9;fontStyle=2;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="dims" target="facts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- LOAD FACTS -->
+        <mxCell id="facts" value="&lt;b&gt;CALL sp_load_facts()&lt;/b&gt;&lt;br&gt;Surrogate key lookup → append" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6d0de;strokeColor=#996185;fontColor=#333333;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="310" y="530" width="280" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow facts to success -->
+        <mxCell id="a5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=2;" edge="1" parent="1" source="facts" target="success">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- SUCCESS -->
+        <mxCell id="success" value="&lt;b&gt;SUCCESS&lt;/b&gt;&lt;br&gt;SNS → &quot;Pipeline completed!&quot;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#333333;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="360" y="620" width="180" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- FAILURE (side) -->
+        <mxCell id="failure" value="&lt;b&gt;FAIL&lt;/b&gt;&lt;br&gt;SNS → error details" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontColor=#333333;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="700" y="450" width="140" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Failure edges -->
+        <mxCell id="fe1" value="error" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1;strokeColor=#b85450;dashed=1;fontSize=9;fontColor=#b85450;" edge="1" parent="1" source="staging" target="failure">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fe2" value="error" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1;strokeColor=#b85450;dashed=1;fontSize=9;fontColor=#b85450;" edge="1" parent="1" source="dims" target="failure">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fe3" value="error" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1;strokeColor=#b85450;dashed=1;fontSize=9;fontColor=#b85450;" edge="1" parent="1" source="facts" target="failure">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
